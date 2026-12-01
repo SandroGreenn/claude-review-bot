@@ -16,7 +16,7 @@ function halfWidth() {
 
 const SOURCE_LABELS = {
   negocio: "Negócio", seguranca: "Segurança", arquitetura: "Arquitetura", acoplamento: "Acoplamento",
-  excesso: "Excesso de engenharia", testes: "Testes", engdocs: "Eng-docs", regras: "Regras do time",
+  excesso: "Excesso de engenharia", testes: "Testes", engdocs: "Eng-docs", regras: "Regras da org",
 };
 const TIMINGS = [
   { key: "corrigir_agora", icon: "⛔", label: "Corrigir agora", hint: "Bloqueia o deploy" },

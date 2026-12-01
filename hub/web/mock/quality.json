@@ -150,7 +150,7 @@
   },
   {
    "key": "regras",
-   "label": "Regras do time",
+   "label": "Regras da org",
    "useful": 17,
    "rejected": 3,
    "ignored": 3,

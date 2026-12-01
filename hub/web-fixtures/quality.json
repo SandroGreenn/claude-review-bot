@@ -87,7 +87,7 @@
     },
     {
       "key": "regras",
-      "label": "Regras do time",
+      "label": "Regras da org",
       "useful": 2,
       "rejected": 4,
       "ignored": 1,
@@ -373,7 +373,7 @@
       },
       {
         "key": "regras",
-        "label": "Regras do time",
+        "label": "Regras da org",
         "kind": "source",
         "rate_now": 0.714,
         "rate_before": 0.333

@@ -21,7 +21,7 @@ Verdict = Literal["entrega", "parcial", "diverge", "sem_tarefa"]
 SOURCE_LABELS = {
     "negocio": "Negócio", "seguranca": "Segurança", "arquitetura": "Arquitetura",
     "acoplamento": "Acoplamento", "excesso": "Excesso de engenharia", "testes": "Testes",
-    "engdocs": "Eng-docs", "regras": "Regras do time",
+    "engdocs": "Eng-docs", "regras": "Regras da org",
 }
 SEVERITY_LABELS = {"BLOQUEIA": "Bloqueia", "AJUSTA": "Ajusta"}
 TIMING_LABELS = {

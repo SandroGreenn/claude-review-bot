@@ -32,10 +32,56 @@ do Hugo) num serviço da organização.
 5. O coletor do hub acompanha o que aconteceu com cada comentário (código corrigido, resposta do dev, 👍/👎) e o
    painel mostra a taxa de acerto por time, lente, regra e modelo.
 
+## O painel
+
+O hub mostra se o review está acertando, quanto custa e onde está fazendo ruído, por time, repositório, lente e
+regra. Login com a conta GitHub da organização. As telas abaixo usam dados de exemplo
+(`hub/web/?mock=1`).
+
+![Visão geral: taxa de acerto, custo, execuções e desfecho dos comentários por time](docs/img/painel-visao-geral.png)
+
+**Qualidade.** Taxa de acerto por semana, lente, quando corrigir, severidade, regra, modelo, repo e time. O card
+"Precisa de atenção" aponta lente com erro subindo, regra que parou de aparecer e dev recebendo o mesmo tipo de
+comentário várias vezes.
+
+![Qualidade: desfecho por semana, taxa por lente, regra, modelo e repo, e o card Precisa de atenção](docs/img/painel-qualidade.png)
+
+**Execuções.** Cada review com o resumo, a conferência com a tarefa do ClickUp (promessa x entrega) e os achados
+agrupados por quando corrigir. Cada achado mostra o desfecho (acerto, contestado, ignorado), a resposta do dev, a
+evidência e o contraditório.
+
+![Detalhe de uma execução: resumo, promessa x entrega e achados por quando corrigir com o desfecho de cada um](docs/img/painel-execucao-detalhe.png)
+
+<details>
+<summary><b>Mais telas: Uso, Regras, lista de execuções, Memória e tema escuro</b></summary>
+
+**Uso.** Custo por time contra o orçamento, estimado x faturado pela Anthropic, por modelo, tier, dev e repo, e
+os motivos de execuções puladas.
+
+![Uso: custo por time, custo diário estimado x faturado, por modelo e tier](docs/img/painel-uso.png)
+
+**Regras.** As regras da organização, onde cada uma vale e a taxa de acerto dos comentários que a citaram.
+"Propor regra" monta o arquivo e abre o PR no repositório de contexto.
+
+![Regras: lista com severidade, onde vale, comentários e taxa de acerto](docs/img/painel-regras.png)
+
+![Execuções: histórico com status, modo, modelo, comentários, custo e duração](docs/img/painel-execucoes.png)
+
+**Memória de descartes.** O que o time contestou volta como dado nos próximos reviews do repo. O que se repete
+vira candidata a regra com um clique.
+
+![Memória: comentários contestados, motivo do time e botão Transformar em regra](docs/img/painel-memoria.png)
+
+![Visão geral no tema escuro](docs/img/painel-visao-geral-escuro.png)
+
+</details>
+
 ## Começo rápido
 
 - **Adotar num repositório:** [context/README.md](context/README.md)
 - **Subir o hub:** [hub/README.md](hub/README.md) e [`deploy/`](deploy/)
+- **Ver o painel com dados de exemplo:** `cd hub/web && python3 -m http.server 8080` e abrir
+  http://localhost:8080/?mock=1
 - **Dev rodando localmente:** `/plugin marketplace add minha-org/review-context`, depois
   `/plugin install org-review@review-context` e `/org-review:review-pr`
 
