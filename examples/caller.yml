@@ -1,0 +1,31 @@
+# Copie para .github/workflows/claude-review.yml em cada repositório que vai usar o review.
+# Os secrets ficam como "organization secrets", liberados só para os repositórios do piloto.
+
+name: Claude Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+# Um push novo cancela o review anterior ainda em andamento no mesmo PR (economiza tokens).
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    # Troque pelo caminho final do repositório na organização.
+    uses: minha-org/claude-review-bot/.github/workflows/review.yml@v1
+    with:
+      learnings_repo: minha-org/review-learnings
+      metrics_url: https://review-metrics.minha-org.com
+      # model: claude-sonnet-5-5   # opcional: mais barato para repos de baixo risco
+      # min_confidence: "0.8"      # opcional: menos comentários, mais precisão
+    secrets:
+      ANTHROPIC_API_KEY: ${{ secrets.CLAUDE_REVIEW_ANTHROPIC_API_KEY }}
+      LEARNINGS_TOKEN: ${{ secrets.CLAUDE_REVIEW_LEARNINGS_TOKEN }}
+      REVIEW_METRICS_TOKEN: ${{ secrets.CLAUDE_REVIEW_METRICS_TOKEN }}

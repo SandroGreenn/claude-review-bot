@@ -1,0 +1,10 @@
+# Replica o SQLite continuamente para um bucket S3 (ou compatível: R2, MinIO, GCS via interoperabilidade).
+dbs:
+  - path: /data/reviews.db
+    replicas:
+      - type: s3
+        bucket: ${BACKUP_BUCKET}
+        path: claude-review-bot/reviews.db
+        endpoint: ${BACKUP_ENDPOINT}
+        region: ${BACKUP_REGION}
+        retention: 720h

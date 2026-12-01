@@ -1,0 +1,10 @@
+# TLS automático (Let's Encrypt). Só a API de ingestão fica pública; o Metabase não passa por aqui.
+{$DOMAIN} {
+	@api path /v1/* /healthz
+	handle @api {
+		reverse_proxy api:8000
+	}
+	handle {
+		respond 404
+	}
+}
