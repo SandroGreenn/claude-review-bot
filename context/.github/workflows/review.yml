@@ -1,0 +1,158 @@
+# Workflow REUTILIZÁVEL do org-review. Cada repositório chama este arquivo (examples/caller-*.yml).
+#
+# 1. Resolve o PR (evento pull_request ou comentário "/review").
+# 2. Checkout do PR (histórico completo) e do repositório de contexto em .review-context/.
+# 3. plan: decide se revisa (ou o motivo do skip), time, tier/modelo e modo, e grava o context.md.
+# 4. Claude Code com o plugin org-review, só leitura, saída validada pelo schema.
+# 5. publish.py: valida contra o diff, publica UM review e manda as métricas ao hub (opcional).
+#
+# O hub nunca é obrigatório: fora do ar, o review roda e publica normalmente.
+
+name: org-review
+
+on:
+  workflow_call:
+    inputs:
+      context_repo:
+        description: "Repositório de contexto (este repositório)"
+        type: string
+        default: minha-org/review-context
+      context_ref:
+        type: string
+        default: main
+      hub_url:
+        description: "URL do hub de métricas (vazio = não usa)"
+        type: string
+        default: ""
+    secrets:
+      ANTHROPIC_API_KEY:
+        description: "Key do workspace de review no Console da Anthropic"
+        required: true
+      CONTEXT_TOKEN:
+        description: "Token só leitura no repositório de contexto"
+        required: true
+      HUB_TOKEN:
+        description: "Bearer da API do hub"
+        required: false
+      CLICKUP_TOKEN:
+        description: "Token do ClickUp (lente promessa x entrega)"
+        required: false
+
+jobs:
+  review:
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+       github.event.comment.body == '/review' &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+    concurrency:
+      group: org-review-${{ github.repository }}-${{ github.event.pull_request.number || github.event.issue.number }}
+      cancel-in-progress: true
+    steps:
+      - name: Resolver o PR
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+        run: |
+          if [ "$EVENT_NAME" = "issue_comment" ]; then
+            gh api -X POST "repos/$REPO/issues/comments/$COMMENT_ID/reactions" -f content=eyes >/dev/null || true
+            PR_HEAD=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq .head.sha)
+            echo "event=comando" >> "$GITHUB_OUTPUT"
+          else
+            echo "event=auto" >> "$GITHUB_OUTPUT"
+          fi
+          echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "head_sha=$PR_HEAD" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout do PR
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ steps.pr.outputs.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout do contexto
+        uses: actions/checkout@v6
+        with:
+          repository: ${{ inputs.context_repo }}
+          ref: ${{ inputs.context_ref }}
+          token: ${{ secrets.CONTEXT_TOKEN }}
+          path: .review-context
+          persist-credentials: false
+
+      - name: Plano
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          EVENT: ${{ steps.pr.outputs.event }}
+          HUB_URL: ${{ inputs.hub_url }}
+          HUB_TOKEN: ${{ secrets.HUB_TOKEN }}
+          CLICKUP_TOKEN: ${{ secrets.CLICKUP_TOKEN }}
+        run: |
+          python3 .review-context/plugins/org-review/scripts/review_context.py plan \
+            --repo "$REPO" --pr "$PR_NUMBER" --event "$EVENT" --out-dir .review-context/.run > /dev/null
+          python3 -c 'import json,sys; print("schema=" + json.dumps(json.load(open(sys.argv[1]))))' \
+            .review-context/plugins/org-review/schema/review-output.json >> "$GITHUB_OUTPUT"
+          # Defesa em profundidade: o publish roda de uma cópia fora do workspace, que o Claude não alcança
+          # (ex.: um "git diff --output=..." induzido por prompt injection não consegue trocar o script nem o plano).
+          mkdir -p "$RUNNER_TEMP/org-review"
+          cp -r .review-context/plugins/org-review/scripts .review-context/plugins/org-review/config.toml \
+            .review-context/.run/plan.json "$RUNNER_TEMP/org-review/"
+
+      - name: Review com Claude
+        id: claude
+        if: steps.plan.outputs.run == 'true'
+        timeout-minutes: ${{ fromJSON(steps.plan.outputs.timeout_minutes) }}
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          prompt: |
+            MODO: ci
+            Repositório: ${{ github.repository }} · PR #${{ steps.pr.outputs.number }}
+            Use a skill `org-review:review-pr` para revisar este PR no modo `${{ steps.plan.outputs.review_mode }}`.
+            O contexto do review está em `.review-context/.run/context.md`: leia antes de começar.
+            Não publique nada no GitHub. A resposta final é só o JSON do schema.
+          claude_args: |
+            --plugin-dir .review-context/plugins/org-review
+            --model ${{ steps.plan.outputs.model }}
+            --effort ${{ steps.plan.outputs.effort }}
+            --max-budget-usd ${{ steps.plan.outputs.max_budget_usd }}
+            --allowedTools "Read,Glob,Grep,Agent,Skill,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(gh pr view:*),Bash(gh pr diff:*)"
+            --disallowedTools "Edit,Write,MultiEdit,NotebookEdit,WebFetch,WebSearch"
+            --json-schema '${{ steps.plan.outputs.schema }}'
+
+      - name: Publicar e enviar métricas
+        if: always() && steps.plan.outcome == 'success'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          HUB_URL: ${{ inputs.hub_url }}
+          HUB_TOKEN: ${{ secrets.HUB_TOKEN }}
+          RUN: ${{ steps.plan.outputs.run }}
+          RUN_KEY: ${{ github.repository }}#${{ github.run_id }}#${{ github.run_attempt }}
+          STRUCTURED_OUTPUT: ${{ steps.claude.outputs.structured_output }}
+          EXEC_FILE: ${{ steps.claude.outputs.execution_file }}
+          CLAUDE_OUTCOME: ${{ steps.claude.outcome }}
+        run: |
+          args=(--plan "$RUNNER_TEMP/org-review/plan.json" --run-key "$RUN_KEY")
+          if [ "$RUN" != "true" ]; then
+            args+=(--skip)
+          else
+            args+=(--execution-file "$EXEC_FILE")
+            if [ "$CLAUDE_OUTCOME" != "success" ]; then args+=(--conclusion failure); fi
+          fi
+          python3 "$RUNNER_TEMP/org-review/scripts/publish.py" "${args[@]}"

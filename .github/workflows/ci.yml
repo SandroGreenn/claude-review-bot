@@ -10,13 +10,18 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    defaults:
-      run:
-        working-directory: server
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -e '.[dev]'
-      - run: pytest -q
+      - name: Contexto (só stdlib)
+        working-directory: context
+        run: python -m unittest discover -s tests -t .
+      - name: Hub
+        working-directory: hub
+        run: |
+          pip install -e '.[dev]'
+          python -m pytest -q
+      - name: Integração contexto x hub
+        run: python -m pytest -q tests

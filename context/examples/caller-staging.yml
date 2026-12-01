@@ -1,0 +1,29 @@
+# Copie para .github/workflows/org-review.yml no repositório que vai usar o review.
+# Este exemplo revisa PRs com destino à branch `staging`. Confira também a entrada do repo no config.toml
+# (base_branches): a base precisa bater nos dois lugares.
+
+name: org-review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+    branches: [staging]
+  issue_comment:
+    types: [created]          # "/review" num PR pede um review na hora
+
+jobs:
+  review:
+    if: github.event_name == 'pull_request' || (github.event.issue.pull_request && github.event.comment.body == '/review')
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+    uses: minha-org/review-context/.github/workflows/review.yml@main
+    with:
+      hub_url: https://review-hub.minha-org.com   # opcional; vazio = sem métricas
+    secrets:
+      ANTHROPIC_API_KEY: ${{ secrets.ORG_REVIEW_ANTHROPIC_API_KEY }}
+      CONTEXT_TOKEN: ${{ secrets.ORG_REVIEW_CONTEXT_TOKEN }}
+      HUB_TOKEN: ${{ secrets.ORG_REVIEW_HUB_TOKEN }}
+      CLICKUP_TOKEN: ${{ secrets.ORG_REVIEW_CLICKUP_TOKEN }}

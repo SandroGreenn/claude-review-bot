@@ -1,0 +1,8 @@
+{
+  "name": "org-review",
+  "version": "0.1.0",
+  "description": "Review de PR com as regras da organização (as mesmas do CI): lentes, contraditório e classificação por quando corrigir",
+  "author": {
+    "name": "Engenharia"
+  }
+}

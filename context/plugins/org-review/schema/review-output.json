@@ -1,0 +1,247 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "org-review: saída do review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "summary",
+    "delivery",
+    "comments",
+    "general",
+    "report_markdown"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string"
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "reason"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "entrega",
+            "parcial",
+            "diverge",
+            "sem_tarefa"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "comments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "line",
+          "start_line",
+          "body",
+          "severity",
+          "timing",
+          "origin",
+          "source",
+          "title",
+          "rule",
+          "evidence",
+          "customer_impact",
+          "counterpoint"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "start_line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "BLOQUEIA",
+              "AJUSTA"
+            ]
+          },
+          "timing": {
+            "type": "string",
+            "enum": [
+              "corrigir_agora",
+              "proxima_parte",
+              "oportunidade",
+              "debito_tecnico"
+            ]
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "introduzido",
+              "pre_existente"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "negocio",
+              "seguranca",
+              "arquitetura",
+              "acoplamento",
+              "excesso",
+              "testes",
+              "engdocs",
+              "regras"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rule": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "customer_impact": {
+            "type": "string"
+          },
+          "counterpoint": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "argument",
+              "why_it_fails"
+            ],
+            "properties": {
+              "argument": {
+                "type": "string"
+              },
+              "why_it_fails": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "general": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "body",
+          "severity",
+          "timing",
+          "origin",
+          "source",
+          "title",
+          "rule",
+          "evidence",
+          "customer_impact",
+          "counterpoint"
+        ],
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "BLOQUEIA",
+              "AJUSTA"
+            ]
+          },
+          "timing": {
+            "type": "string",
+            "enum": [
+              "corrigir_agora",
+              "proxima_parte",
+              "oportunidade",
+              "debito_tecnico"
+            ]
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "introduzido",
+              "pre_existente"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "negocio",
+              "seguranca",
+              "arquitetura",
+              "acoplamento",
+              "excesso",
+              "testes",
+              "engdocs",
+              "regras"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rule": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "customer_impact": {
+            "type": "string"
+          },
+          "counterpoint": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "argument",
+              "why_it_fails"
+            ],
+            "properties": {
+              "argument": {
+                "type": "string"
+              },
+              "why_it_fails": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "report_markdown": {
+      "type": "string"
+    }
+  }
+}

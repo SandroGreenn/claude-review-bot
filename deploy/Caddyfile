@@ -1,10 +1,5 @@
-# TLS automático (Let's Encrypt). Só a API de ingestão fica pública; o Metabase não passa por aqui.
+# TLS automático. Tudo passa pelo oauth2-proxy: o painel exige login GitHub da org;
+# /v1/* (ingestão, preflight, memória) passa direto e é protegido por bearer token no hub.
 {$DOMAIN} {
-	@api path /v1/* /healthz
-	handle @api {
-		reverse_proxy api:8000
-	}
-	handle {
-		respond 404
-	}
+	reverse_proxy oauth2-proxy:4180
 }

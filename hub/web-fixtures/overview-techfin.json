@@ -1,0 +1,40 @@
+{
+  "period": {
+    "start": "2026-11-02",
+    "end": "2026-12-01"
+  },
+  "runs": {
+    "posted": 14,
+    "skipped": 3,
+    "failed": 1
+  },
+  "cost_usd": 22.7591,
+  "comments": 22,
+  "quality": {
+    "key": "total",
+    "label": "Total",
+    "useful": 11,
+    "rejected": 3,
+    "ignored": 5,
+    "pending": 3,
+    "judged": 19,
+    "hit_rate": 0.579,
+    "low_sample": false
+  },
+  "by_team": [
+    {
+      "key": "techfin",
+      "label": "TechFin",
+      "useful": 11,
+      "rejected": 3,
+      "ignored": 5,
+      "pending": 3,
+      "judged": 19,
+      "hit_rate": 0.579,
+      "low_sample": false,
+      "runs": 15,
+      "cost_usd": 22.7591,
+      "budget_usd": 15.0
+    }
+  ]
+}

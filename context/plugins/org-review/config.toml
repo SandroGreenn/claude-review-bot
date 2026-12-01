@@ -1,0 +1,113 @@
+# Fonte única de times, repositórios, tiers e limites do review automático.
+# Lido pelo CI (scripts/review_context.py plan), pela skill local e pelo hub.
+# Formato completo em docs/contrato.md, seção 1.
+
+org = "minha-org"
+bot_login = "github-actions[bot]"     # quem publica os reviews (token do Actions ou login da GitHub App)
+
+[defaults]
+base_branches = ["staging"]          # branch alvo revisada quando o repo não define
+trigger = "auto"                     # auto = todo PR/push; comando = só com comentário "/review"
+auto_approve = false                 # APPROVE quando o review sai sem achado (exige permissão no repo)
+
+[limits]
+max_diff_lines = 5000
+max_inline_comments = 25
+claude_timeout_minutes = 25
+daily_budget_usd = 20.0              # por time, por dia; aplicado pelo hub no preflight
+
+# Primeiro tier em que o PR cabe (linhas e arquivos de produção, sem os ignorados).
+# small roda a revisão rápida (um agente); medium e large rodam a completa (lentes + contraditório).
+[[tiers]]
+name = "small"
+model = "claude-sonnet-5-5"
+effort = "medium"
+max_budget_usd = 1.5
+review_mode = "rapida"               # rapida = um agente, todas as lentes numa passada; padrão = completa
+max_lines = 150
+max_files = 5
+
+[[tiers]]
+name = "medium"
+model = "claude-sonnet-5-5"
+effort = "medium"
+max_budget_usd = 3.0
+max_lines = 600
+max_files = 15
+
+[[tiers]]
+name = "large"
+model = "claude-opus-5-5"
+effort = "medium"
+max_budget_usd = 5.0
+
+[selection]
+risk_tier = "medium"
+risk_globs = [
+  "*migrations/*", "routes/*", "*/routes/*", "config/*", "*.env*",
+  "*Payment*", "*payment*", "*Gateway*", "*Refund*", "*Withdraw*", "*Card*",
+  "*Auth*", "*/auth/*", "*Permission*", "*permission*", "*Security*",
+  "*Orchestrators/*", "*/Jobs/*", "*/Consumers/*",
+]
+pci_min_tier = "medium"
+
+[ignore]
+globs = [
+  "*.lock", "package-lock.json", "composer.lock", "yarn.lock", "pnpm-lock.yaml",
+  "*.min.js", "*.min.css", "*.map",
+  "dist/*", "build/*", "vendor/*", "node_modules/*", "public/build/*",
+  "*/__snapshots__/*", ".eng-docs/*",
+  "*.svg", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp", "*.ico",
+  "*.woff", "*.woff2", "*.ttf", "*.eot", "*.pdf", "*.zip",
+  "*Test.php", "tests/*", "*/tests/*", "Tests/*", "*/Tests/*",
+  "*.spec.*", "*.test.*", "*.cy.*", "test/*", "*/test/*",
+  "__tests__/*", "*/__tests__/*", "*/__mocks__/*", "e2e/*", "*/e2e/*",
+]
+
+[clickup]
+enabled = true                       # precisa do secret CLICKUP_TOKEN no CI; sem ele a lente segue sem a tarefa
+
+# --- Times -------------------------------------------------------------------
+
+[[teams]]
+id = "techfin"
+name = "TechFin"
+daily_budget_usd = 15.0
+
+[[teams]]
+id = "checkout"
+name = "Checkout"
+daily_budget_usd = 15.0
+
+[[teams]]
+id = "plataforma"
+name = "Plataforma"
+trigger = "comando"                  # este time prefere pedir o review com "/review"
+
+# --- Repositórios --------------------------------------------------------------
+# Adotar um repo = uma entrada aqui + o workflow chamador (examples/caller-*.yml).
+
+[[repos]]
+name = "minha-org/greenn-back"
+team = "techfin"
+base_branches = ["main"]
+docs_paths = [".eng-docs/"]
+
+[[repos]]
+name = "minha-org/greenn-adm"
+team = "techfin"
+base_branches = ["main"]
+
+[[repos]]
+name = "minha-org/new-checkout"
+team = "checkout"
+pci = true
+
+[[repos]]
+name = "minha-org/gateway"
+team = "checkout"
+pci = true
+
+[[repos]]
+name = "minha-org/club-back"
+team = "plataforma"

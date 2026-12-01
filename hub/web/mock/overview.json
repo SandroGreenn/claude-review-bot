@@ -1,0 +1,68 @@
+{
+ "period": {
+  "start": "2026-11-02",
+  "end": "2026-12-01"
+ },
+ "runs": {
+  "posted": 142,
+  "skipped": 57,
+  "failed": 4
+ },
+ "cost_usd": 163.42,
+ "comments": 159,
+ "quality": {
+  "key": "total",
+  "label": "Total",
+  "useful": 86,
+  "rejected": 19,
+  "ignored": 23,
+  "pending": 31,
+  "judged": 128,
+  "hit_rate": 0.672,
+  "low_sample": false
+ },
+ "by_team": [
+  {
+   "key": "techfin",
+   "label": "TechFin",
+   "useful": 44,
+   "rejected": 8,
+   "ignored": 9,
+   "pending": 14,
+   "judged": 61,
+   "hit_rate": 0.721,
+   "low_sample": false,
+   "runs": 88,
+   "cost_usd": 81.2,
+   "budget_usd": 15
+  },
+  {
+   "key": "checkout",
+   "label": "Checkout",
+   "useful": 35,
+   "rejected": 9,
+   "ignored": 10,
+   "pending": 12,
+   "judged": 54,
+   "hit_rate": 0.648,
+   "low_sample": false,
+   "runs": 79,
+   "cost_usd": 69.9,
+   "budget_usd": 3
+  },
+  {
+   "key": "plataforma",
+   "label": "Plataforma",
+   "useful": 7,
+   "rejected": 2,
+   "ignored": 4,
+   "pending": 5,
+   "judged": 13,
+   "hit_rate": 0.538,
+   "low_sample": false,
+   "runs": 36,
+   "cost_usd": 12.3,
+   "budget_usd": 10
+  }
+ ]
+}

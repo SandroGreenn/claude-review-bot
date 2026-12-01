@@ -1,0 +1,431 @@
+{
+ "total": {
+  "key": "total",
+  "label": "Total",
+  "useful": 86,
+  "rejected": 19,
+  "ignored": 23,
+  "pending": 31,
+  "judged": 128,
+  "hit_rate": 0.672,
+  "low_sample": false
+ },
+ "by_week": [
+  {
+   "week": "2026-09-07",
+   "useful": 20,
+   "rejected": 3,
+   "ignored": 8,
+   "pending": 0
+  },
+  {
+   "week": "2026-09-14",
+   "useful": 11,
+   "rejected": 2,
+   "ignored": 3,
+   "pending": 0
+  },
+  {
+   "week": "2026-09-21",
+   "useful": 21,
+   "rejected": 6,
+   "ignored": 2,
+   "pending": 0
+  },
+  {
+   "week": "2026-09-28",
+   "useful": 26,
+   "rejected": 3,
+   "ignored": 2,
+   "pending": 0
+  },
+  {
+   "week": "2026-10-05",
+   "useful": 12,
+   "rejected": 5,
+   "ignored": 8,
+   "pending": 0
+  },
+  {
+   "week": "2026-10-12",
+   "useful": 12,
+   "rejected": 3,
+   "ignored": 3,
+   "pending": 0
+  },
+  {
+   "week": "2026-10-19",
+   "useful": 23,
+   "rejected": 2,
+   "ignored": 3,
+   "pending": 0
+  },
+  {
+   "week": "2026-10-26",
+   "useful": 17,
+   "rejected": 7,
+   "ignored": 2,
+   "pending": 0
+  },
+  {
+   "week": "2026-11-02",
+   "useful": 22,
+   "rejected": 2,
+   "ignored": 5,
+   "pending": 0
+  },
+  {
+   "week": "2026-11-09",
+   "useful": 11,
+   "rejected": 6,
+   "ignored": 4,
+   "pending": 0
+  },
+  {
+   "week": "2026-11-16",
+   "useful": 19,
+   "rejected": 5,
+   "ignored": 4,
+   "pending": 0
+  },
+  {
+   "week": "2026-11-23",
+   "useful": 13,
+   "rejected": 6,
+   "ignored": 6,
+   "pending": 16
+  },
+  {
+   "week": "2026-11-30",
+   "useful": 15,
+   "rejected": 2,
+   "ignored": 5,
+   "pending": 13
+  }
+ ],
+ "by_source": [
+  {
+   "key": "negocio",
+   "label": "Negócio",
+   "useful": 30,
+   "rejected": 4,
+   "ignored": 5,
+   "pending": 9,
+   "judged": 39,
+   "hit_rate": 0.769,
+   "low_sample": false
+  },
+  {
+   "key": "seguranca",
+   "label": "Segurança",
+   "useful": 14,
+   "rejected": 2,
+   "ignored": 1,
+   "pending": 4,
+   "judged": 17,
+   "hit_rate": 0.824,
+   "low_sample": false
+  },
+  {
+   "key": "arquitetura",
+   "label": "Arquitetura",
+   "useful": 12,
+   "rejected": 6,
+   "ignored": 6,
+   "pending": 5,
+   "judged": 24,
+   "hit_rate": 0.5,
+   "low_sample": false
+  },
+  {
+   "key": "testes",
+   "label": "Testes",
+   "useful": 9,
+   "rejected": 3,
+   "ignored": 6,
+   "pending": 6,
+   "judged": 18,
+   "hit_rate": 0.5,
+   "low_sample": false
+  },
+  {
+   "key": "regras",
+   "label": "Regras do time",
+   "useful": 17,
+   "rejected": 3,
+   "ignored": 3,
+   "pending": 5,
+   "judged": 23,
+   "hit_rate": 0.739,
+   "low_sample": false
+  },
+  {
+   "key": "excesso",
+   "label": "Excesso de engenharia",
+   "useful": 2,
+   "rejected": 1,
+   "ignored": 1,
+   "pending": 1,
+   "judged": 4,
+   "hit_rate": 0.5,
+   "low_sample": true
+  },
+  {
+   "key": "acoplamento",
+   "label": "Acoplamento",
+   "useful": 2,
+   "rejected": 0,
+   "ignored": 1,
+   "pending": 1,
+   "judged": 3,
+   "hit_rate": 0.667,
+   "low_sample": true
+  }
+ ],
+ "by_severity": [
+  {
+   "key": "BLOQUEIA",
+   "label": "Bloqueia",
+   "useful": 41,
+   "rejected": 5,
+   "ignored": 4,
+   "pending": 12,
+   "judged": 50,
+   "hit_rate": 0.82,
+   "low_sample": false
+  },
+  {
+   "key": "AJUSTA",
+   "label": "Ajusta",
+   "useful": 45,
+   "rejected": 14,
+   "ignored": 19,
+   "pending": 19,
+   "judged": 78,
+   "hit_rate": 0.577,
+   "low_sample": false
+  }
+ ],
+ "by_timing": [
+  {
+   "key": "corrigir_agora",
+   "label": "Corrigir agora",
+   "useful": 41,
+   "rejected": 5,
+   "ignored": 4,
+   "pending": 12,
+   "judged": 50,
+   "hit_rate": 0.82,
+   "low_sample": false
+  },
+  {
+   "key": "proxima_parte",
+   "label": "Próxima parte",
+   "useful": 9,
+   "rejected": 3,
+   "ignored": 4,
+   "pending": 5,
+   "judged": 16,
+   "hit_rate": 0.562,
+   "low_sample": false
+  },
+  {
+   "key": "oportunidade",
+   "label": "Oportunidade agora",
+   "useful": 30,
+   "rejected": 9,
+   "ignored": 12,
+   "pending": 11,
+   "judged": 51,
+   "hit_rate": 0.588,
+   "low_sample": false
+  },
+  {
+   "key": "debito_tecnico",
+   "label": "Débito técnico",
+   "useful": 6,
+   "rejected": 2,
+   "ignored": 3,
+   "pending": 3,
+   "judged": 11,
+   "hit_rate": 0.545,
+   "low_sample": false
+  }
+ ],
+ "by_rule": [
+  {
+   "key": "global/dinheiro-float",
+   "label": "global/dinheiro-float",
+   "useful": 9,
+   "rejected": 1,
+   "ignored": 0,
+   "pending": 2,
+   "judged": 10,
+   "hit_rate": 0.9,
+   "low_sample": false
+  },
+  {
+   "key": "techfin/dominio-sem-justificativa",
+   "label": "techfin/dominio-sem-justificativa",
+   "useful": 5,
+   "rejected": 2,
+   "ignored": 1,
+   "pending": 1,
+   "judged": 8,
+   "hit_rate": 0.625,
+   "low_sample": false
+  },
+  {
+   "key": "checkout/gateway-sem-idempotencia",
+   "label": "checkout/gateway-sem-idempotencia",
+   "useful": 3,
+   "rejected": 0,
+   "ignored": 0,
+   "pending": 2,
+   "judged": 3,
+   "hit_rate": 1.0,
+   "low_sample": true
+  }
+ ],
+ "by_model": [
+  {
+   "key": "claude-sonnet-5-5",
+   "label": "claude-sonnet-5-5",
+   "useful": 51,
+   "rejected": 13,
+   "ignored": 15,
+   "pending": 20,
+   "judged": 79,
+   "hit_rate": 0.646,
+   "low_sample": false
+  },
+  {
+   "key": "claude-opus-5-5",
+   "label": "claude-opus-5-5",
+   "useful": 35,
+   "rejected": 6,
+   "ignored": 8,
+   "pending": 11,
+   "judged": 49,
+   "hit_rate": 0.714,
+   "low_sample": false
+  }
+ ],
+ "by_repo": [
+  {
+   "key": "minha-org/greenn-back",
+   "label": "minha-org/greenn-back",
+   "useful": 30,
+   "rejected": 5,
+   "ignored": 6,
+   "pending": 9,
+   "judged": 41,
+   "hit_rate": 0.732,
+   "low_sample": false
+  },
+  {
+   "key": "minha-org/greenn-adm",
+   "label": "minha-org/greenn-adm",
+   "useful": 14,
+   "rejected": 3,
+   "ignored": 3,
+   "pending": 5,
+   "judged": 20,
+   "hit_rate": 0.7,
+   "low_sample": false
+  },
+  {
+   "key": "minha-org/gateway",
+   "label": "minha-org/gateway",
+   "useful": 22,
+   "rejected": 6,
+   "ignored": 6,
+   "pending": 7,
+   "judged": 34,
+   "hit_rate": 0.647,
+   "low_sample": false
+  },
+  {
+   "key": "minha-org/new-checkout",
+   "label": "minha-org/new-checkout",
+   "useful": 13,
+   "rejected": 3,
+   "ignored": 4,
+   "pending": 5,
+   "judged": 20,
+   "hit_rate": 0.65,
+   "low_sample": false
+  },
+  {
+   "key": "minha-org/club-back",
+   "label": "minha-org/club-back",
+   "useful": 7,
+   "rejected": 2,
+   "ignored": 4,
+   "pending": 5,
+   "judged": 13,
+   "hit_rate": 0.538,
+   "low_sample": false
+  }
+ ],
+ "by_team": [
+  {
+   "key": "techfin",
+   "label": "TechFin",
+   "useful": 44,
+   "rejected": 8,
+   "ignored": 9,
+   "pending": 14,
+   "judged": 61,
+   "hit_rate": 0.721,
+   "low_sample": false
+  },
+  {
+   "key": "checkout",
+   "label": "Checkout",
+   "useful": 35,
+   "rejected": 9,
+   "ignored": 10,
+   "pending": 12,
+   "judged": 54,
+   "hit_rate": 0.648,
+   "low_sample": false
+  },
+  {
+   "key": "plataforma",
+   "label": "Plataforma",
+   "useful": 7,
+   "rejected": 2,
+   "ignored": 4,
+   "pending": 5,
+   "judged": 13,
+   "hit_rate": 0.538,
+   "low_sample": false
+  }
+ ],
+ "attention": {
+  "rising": [
+   {
+    "key": "arquitetura",
+    "label": "Arquitetura",
+    "rate_now": 0.48,
+    "rate_before": 0.22
+   }
+  ],
+  "vanished": [
+   {
+    "key": "techfin/log-sem-contexto",
+    "label": "techfin/log-sem-contexto",
+    "before": 4
+   }
+  ],
+  "repeats": [
+   {
+    "dev": "dev-junior",
+    "key": "testes",
+    "label": "Testes",
+    "count": 4
+   }
+  ]
+ }
+}

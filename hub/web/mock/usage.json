@@ -1,0 +1,331 @@
+{
+ "by_team": [
+  {
+   "key": "techfin",
+   "label": "TechFin",
+   "runs": 88,
+   "cost_usd": 81.2,
+   "budget_usd": 15
+  },
+  {
+   "key": "checkout",
+   "label": "Checkout",
+   "runs": 79,
+   "cost_usd": 69.9,
+   "budget_usd": 3
+  },
+  {
+   "key": "plataforma",
+   "label": "Plataforma",
+   "runs": 36,
+   "cost_usd": 12.3,
+   "budget_usd": 10
+  }
+ ],
+ "by_dev": [
+  {
+   "key": "dev-ana",
+   "runs": 24,
+   "comments": 31
+  },
+  {
+   "key": "dev-bruno",
+   "runs": 19,
+   "comments": 22
+  },
+  {
+   "key": "dev-junior",
+   "runs": 17,
+   "comments": 29
+  },
+  {
+   "key": "dev-carla",
+   "runs": 15,
+   "comments": 12
+  },
+  {
+   "key": "dev-diego",
+   "runs": 11,
+   "comments": 9
+  }
+ ],
+ "by_repo": [
+  {
+   "key": "minha-org/greenn-back",
+   "runs": 61,
+   "cost_usd": 58.1
+  },
+  {
+   "key": "minha-org/greenn-adm",
+   "runs": 27,
+   "cost_usd": 23.1
+  },
+  {
+   "key": "minha-org/gateway",
+   "runs": 48,
+   "cost_usd": 44.0
+  },
+  {
+   "key": "minha-org/new-checkout",
+   "runs": 31,
+   "cost_usd": 25.9
+  },
+  {
+   "key": "minha-org/club-back",
+   "runs": 36,
+   "cost_usd": 12.3
+  }
+ ],
+ "by_model": [
+  {
+   "key": "claude-sonnet-5-5",
+   "runs": 101,
+   "input_tokens": 4100000,
+   "output_tokens": 690000,
+   "cost_usd": 71.3,
+   "avg_cost_usd": 0.71
+  },
+  {
+   "key": "claude-opus-5-5",
+   "runs": 41,
+   "input_tokens": 2900000,
+   "output_tokens": 410000,
+   "cost_usd": 92.1,
+   "avg_cost_usd": 2.25
+  }
+ ],
+ "by_tier": [
+  {
+   "key": "small",
+   "runs": 58,
+   "input_tokens": 1300000,
+   "output_tokens": 220000,
+   "cost_usd": 21.4,
+   "avg_cost_usd": 0.37
+  },
+  {
+   "key": "medium",
+   "runs": 43,
+   "input_tokens": 2800000,
+   "output_tokens": 470000,
+   "cost_usd": 49.9,
+   "avg_cost_usd": 1.16
+  },
+  {
+   "key": "large",
+   "runs": 41,
+   "input_tokens": 2900000,
+   "output_tokens": 410000,
+   "cost_usd": 92.1,
+   "avg_cost_usd": 2.25
+  }
+ ],
+ "daily": [
+  {
+   "day": "2026-11-02",
+   "estimated_usd": 4.49,
+   "billed_usd": 4.81,
+   "runs": 4
+  },
+  {
+   "day": "2026-11-03",
+   "estimated_usd": 7.1,
+   "billed_usd": 7.34,
+   "runs": 10
+  },
+  {
+   "day": "2026-11-04",
+   "estimated_usd": 7.89,
+   "billed_usd": 8.12,
+   "runs": 11
+  },
+  {
+   "day": "2026-11-05",
+   "estimated_usd": 5.81,
+   "billed_usd": 5.76,
+   "runs": 6
+  },
+  {
+   "day": "2026-11-06",
+   "estimated_usd": 7.49,
+   "billed_usd": 7.43,
+   "runs": 8
+  },
+  {
+   "day": "2026-11-07",
+   "estimated_usd": 0.63,
+   "billed_usd": 0.69,
+   "runs": 2
+  },
+  {
+   "day": "2026-11-08",
+   "estimated_usd": 0.54,
+   "billed_usd": 0.57,
+   "runs": 0
+  },
+  {
+   "day": "2026-11-09",
+   "estimated_usd": 4.59,
+   "billed_usd": 4.69,
+   "runs": 9
+  },
+  {
+   "day": "2026-11-10",
+   "estimated_usd": 4.76,
+   "billed_usd": 4.92,
+   "runs": 4
+  },
+  {
+   "day": "2026-11-11",
+   "estimated_usd": 8.81,
+   "billed_usd": 8.49,
+   "runs": 9
+  },
+  {
+   "day": "2026-11-12",
+   "estimated_usd": 5.7,
+   "billed_usd": 5.75,
+   "runs": 11
+  },
+  {
+   "day": "2026-11-13",
+   "estimated_usd": 6.9,
+   "billed_usd": 7.09,
+   "runs": 5
+  },
+  {
+   "day": "2026-11-14",
+   "estimated_usd": 1.13,
+   "billed_usd": 1.16,
+   "runs": 2
+  },
+  {
+   "day": "2026-11-15",
+   "estimated_usd": 0.08,
+   "billed_usd": 0.09,
+   "runs": 1
+  },
+  {
+   "day": "2026-11-16",
+   "estimated_usd": 7.24,
+   "billed_usd": 8.1,
+   "runs": 11
+  },
+  {
+   "day": "2026-11-17",
+   "estimated_usd": 5.42,
+   "billed_usd": 5.5,
+   "runs": 9
+  },
+  {
+   "day": "2026-11-18",
+   "estimated_usd": 4.11,
+   "billed_usd": 4.23,
+   "runs": 6
+  },
+  {
+   "day": "2026-11-19",
+   "estimated_usd": 7.05,
+   "billed_usd": 7.29,
+   "runs": 7
+  },
+  {
+   "day": "2026-11-20",
+   "estimated_usd": 7.84,
+   "billed_usd": 7.62,
+   "runs": 7
+  },
+  {
+   "day": "2026-11-21",
+   "estimated_usd": 0.48,
+   "billed_usd": 0.53,
+   "runs": 1
+  },
+  {
+   "day": "2026-11-22",
+   "estimated_usd": 0.1,
+   "billed_usd": 0.1,
+   "runs": 2
+  },
+  {
+   "day": "2026-11-23",
+   "estimated_usd": 5.39,
+   "billed_usd": 5.25,
+   "runs": 10
+  },
+  {
+   "day": "2026-11-24",
+   "estimated_usd": 8.32,
+   "billed_usd": 8.3,
+   "runs": 10
+  },
+  {
+   "day": "2026-11-25",
+   "estimated_usd": 8.93,
+   "billed_usd": 9.52,
+   "runs": 10
+  },
+  {
+   "day": "2026-11-26",
+   "estimated_usd": 8.79,
+   "billed_usd": 8.58,
+   "runs": 6
+  },
+  {
+   "day": "2026-11-27",
+   "estimated_usd": 4.76,
+   "billed_usd": 5.05,
+   "runs": 4
+  },
+  {
+   "day": "2026-11-28",
+   "estimated_usd": 0.58,
+   "billed_usd": 0.61,
+   "runs": 1
+  },
+  {
+   "day": "2026-11-29",
+   "estimated_usd": 0.34,
+   "billed_usd": 0.33,
+   "runs": 2
+  },
+  {
+   "day": "2026-11-30",
+   "estimated_usd": 5.85,
+   "billed_usd": 6.12,
+   "runs": 6
+  },
+  {
+   "day": "2026-12-01",
+   "estimated_usd": 7.45,
+   "billed_usd": null,
+   "runs": 4
+  }
+ ],
+ "skips": [
+  {
+   "key": "base_fora_do_escopo",
+   "count": 21
+  },
+  {
+   "key": "ja_revisado",
+   "count": 14
+  },
+  {
+   "key": "sem_codigo_de_producao",
+   "count": 11
+  },
+  {
+   "key": "nada_novo",
+   "count": 7
+  },
+  {
+   "key": "orcamento",
+   "count": 3
+  },
+  {
+   "key": "diff_grande",
+   "count": 1
+  }
+ ]
+}

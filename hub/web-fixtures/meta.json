@@ -1,0 +1,56 @@
+{
+  "user": "techlead-demo",
+  "teams": [
+    {
+      "id": "checkout",
+      "name": "Checkout"
+    },
+    {
+      "id": "plataforma",
+      "name": "Plataforma"
+    },
+    {
+      "id": "techfin",
+      "name": "TechFin"
+    }
+  ],
+  "repos": [
+    {
+      "name": "minha-org/gateway",
+      "team": "checkout",
+      "base_branches": [
+        "staging"
+      ]
+    },
+    {
+      "name": "minha-org/greenn-adm",
+      "team": "techfin",
+      "base_branches": [
+        "main"
+      ]
+    },
+    {
+      "name": "minha-org/greenn-back",
+      "team": "techfin",
+      "base_branches": [
+        "main"
+      ]
+    },
+    {
+      "name": "minha-org/infra-tools",
+      "team": "plataforma",
+      "base_branches": [
+        "staging"
+      ]
+    },
+    {
+      "name": "minha-org/new-checkout",
+      "team": "checkout",
+      "base_branches": [
+        "staging"
+      ]
+    }
+  ],
+  "context_repo_url": "https://github.com/minha-org/review-context",
+  "synced_at": "2026-12-01T18:38:38Z"
+}

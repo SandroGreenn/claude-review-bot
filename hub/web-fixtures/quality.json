@@ -1,0 +1,407 @@
+{
+  "period": {
+    "start": "2026-11-02",
+    "end": "2026-12-01"
+  },
+  "total": {
+    "key": "total",
+    "label": "Total",
+    "useful": 26,
+    "rejected": 15,
+    "ignored": 8,
+    "pending": 7,
+    "judged": 49,
+    "hit_rate": 0.531,
+    "low_sample": false
+  },
+  "by_week": [
+    {
+      "week": "2026-11-02",
+      "useful": 4,
+      "rejected": 5,
+      "ignored": 2,
+      "pending": 0
+    },
+    {
+      "week": "2026-11-09",
+      "useful": 12,
+      "rejected": 3,
+      "ignored": 5,
+      "pending": 0
+    },
+    {
+      "week": "2026-11-16",
+      "useful": 4,
+      "rejected": 4,
+      "ignored": 1,
+      "pending": 0
+    },
+    {
+      "week": "2026-11-23",
+      "useful": 6,
+      "rejected": 3,
+      "ignored": 0,
+      "pending": 3
+    },
+    {
+      "week": "2026-11-30",
+      "useful": 0,
+      "rejected": 0,
+      "ignored": 0,
+      "pending": 4
+    }
+  ],
+  "by_source": [
+    {
+      "key": "arquitetura",
+      "label": "Arquitetura",
+      "useful": 8,
+      "rejected": 1,
+      "ignored": 1,
+      "pending": 2,
+      "judged": 10,
+      "hit_rate": 0.8,
+      "low_sample": false
+    },
+    {
+      "key": "testes",
+      "label": "Testes",
+      "useful": 6,
+      "rejected": 2,
+      "ignored": 1,
+      "pending": 3,
+      "judged": 9,
+      "hit_rate": 0.667,
+      "low_sample": false
+    },
+    {
+      "key": "negocio",
+      "label": "Negócio",
+      "useful": 5,
+      "rejected": 2,
+      "ignored": 1,
+      "pending": 1,
+      "judged": 8,
+      "hit_rate": 0.625,
+      "low_sample": false
+    },
+    {
+      "key": "regras",
+      "label": "Regras do time",
+      "useful": 2,
+      "rejected": 4,
+      "ignored": 1,
+      "pending": 0,
+      "judged": 7,
+      "hit_rate": 0.286,
+      "low_sample": false
+    },
+    {
+      "key": "seguranca",
+      "label": "Segurança",
+      "useful": 2,
+      "rejected": 3,
+      "ignored": 1,
+      "pending": 0,
+      "judged": 6,
+      "hit_rate": 0.333,
+      "low_sample": false
+    },
+    {
+      "key": "acoplamento",
+      "label": "Acoplamento",
+      "useful": 2,
+      "rejected": 2,
+      "ignored": 1,
+      "pending": 0,
+      "judged": 5,
+      "hit_rate": 0.4,
+      "low_sample": false
+    },
+    {
+      "key": "excesso",
+      "label": "Excesso de engenharia",
+      "useful": 1,
+      "rejected": 1,
+      "ignored": 2,
+      "pending": 1,
+      "judged": 4,
+      "hit_rate": 0.25,
+      "low_sample": true
+    }
+  ],
+  "by_severity": [
+    {
+      "key": "BLOQUEIA",
+      "label": "Bloqueia",
+      "useful": 14,
+      "rejected": 7,
+      "ignored": 6,
+      "pending": 0,
+      "judged": 27,
+      "hit_rate": 0.519,
+      "low_sample": false
+    },
+    {
+      "key": "AJUSTA",
+      "label": "Ajusta",
+      "useful": 12,
+      "rejected": 8,
+      "ignored": 2,
+      "pending": 7,
+      "judged": 22,
+      "hit_rate": 0.545,
+      "low_sample": false
+    }
+  ],
+  "by_timing": [
+    {
+      "key": "corrigir_agora",
+      "label": "Corrigir agora",
+      "useful": 14,
+      "rejected": 7,
+      "ignored": 6,
+      "pending": 0,
+      "judged": 27,
+      "hit_rate": 0.519,
+      "low_sample": false
+    },
+    {
+      "key": "oportunidade",
+      "label": "Oportunidade agora",
+      "useful": 6,
+      "rejected": 2,
+      "ignored": 1,
+      "pending": 3,
+      "judged": 9,
+      "hit_rate": 0.667,
+      "low_sample": false
+    },
+    {
+      "key": "debito_tecnico",
+      "label": "Débito técnico",
+      "useful": 2,
+      "rejected": 4,
+      "ignored": 1,
+      "pending": 1,
+      "judged": 7,
+      "hit_rate": 0.286,
+      "low_sample": false
+    },
+    {
+      "key": "proxima_parte",
+      "label": "Próxima parte",
+      "useful": 4,
+      "rejected": 2,
+      "ignored": 0,
+      "pending": 3,
+      "judged": 6,
+      "hit_rate": 0.667,
+      "low_sample": false
+    }
+  ],
+  "by_rule": [
+    {
+      "key": "global/log-dado-sensivel",
+      "label": "Dado sensível em log",
+      "useful": 0,
+      "rejected": 3,
+      "ignored": 0,
+      "pending": 0,
+      "judged": 3,
+      "hit_rate": 0.0,
+      "low_sample": true
+    },
+    {
+      "key": "global/dinheiro-float",
+      "label": "Valor monetário em float",
+      "useful": 1,
+      "rejected": 0,
+      "ignored": 1,
+      "pending": 0,
+      "judged": 2,
+      "hit_rate": 0.5,
+      "low_sample": true
+    },
+    {
+      "key": "plataforma/terraform-sem-tag",
+      "label": "Recurso Terraform sem tags de custo",
+      "useful": 0,
+      "rejected": 1,
+      "ignored": 0,
+      "pending": 0,
+      "judged": 1,
+      "hit_rate": 0.0,
+      "low_sample": true
+    },
+    {
+      "key": "techfin/dominio-sem-justificativa",
+      "label": "Pasta em Domain que não é domínio",
+      "useful": 1,
+      "rejected": 0,
+      "ignored": 0,
+      "pending": 0,
+      "judged": 1,
+      "hit_rate": 1.0,
+      "low_sample": true
+    }
+  ],
+  "by_model": [
+    {
+      "key": "claude-sonnet-5-5",
+      "label": "claude-sonnet-5-5",
+      "useful": 16,
+      "rejected": 11,
+      "ignored": 3,
+      "pending": 7,
+      "judged": 30,
+      "hit_rate": 0.533,
+      "low_sample": false
+    },
+    {
+      "key": "claude-opus-5-5",
+      "label": "claude-opus-5-5",
+      "useful": 10,
+      "rejected": 4,
+      "ignored": 5,
+      "pending": 0,
+      "judged": 19,
+      "hit_rate": 0.526,
+      "low_sample": false
+    }
+  ],
+  "by_team": [
+    {
+      "key": "checkout",
+      "label": "Checkout",
+      "useful": 12,
+      "rejected": 6,
+      "ignored": 3,
+      "pending": 4,
+      "judged": 21,
+      "hit_rate": 0.571,
+      "low_sample": false
+    },
+    {
+      "key": "techfin",
+      "label": "TechFin",
+      "useful": 11,
+      "rejected": 3,
+      "ignored": 5,
+      "pending": 3,
+      "judged": 19,
+      "hit_rate": 0.579,
+      "low_sample": false
+    },
+    {
+      "key": "plataforma",
+      "label": "Plataforma",
+      "useful": 3,
+      "rejected": 6,
+      "ignored": 0,
+      "pending": 0,
+      "judged": 9,
+      "hit_rate": 0.333,
+      "low_sample": false
+    }
+  ],
+  "by_repo": [
+    {
+      "key": "minha-org/new-checkout",
+      "label": "minha-org/new-checkout",
+      "useful": 8,
+      "rejected": 3,
+      "ignored": 2,
+      "pending": 4,
+      "judged": 13,
+      "hit_rate": 0.615,
+      "low_sample": false
+    },
+    {
+      "key": "minha-org/greenn-back",
+      "label": "minha-org/greenn-back",
+      "useful": 8,
+      "rejected": 1,
+      "ignored": 3,
+      "pending": 3,
+      "judged": 12,
+      "hit_rate": 0.667,
+      "low_sample": false
+    },
+    {
+      "key": "minha-org/infra-tools",
+      "label": "minha-org/infra-tools",
+      "useful": 3,
+      "rejected": 6,
+      "ignored": 0,
+      "pending": 0,
+      "judged": 9,
+      "hit_rate": 0.333,
+      "low_sample": false
+    },
+    {
+      "key": "minha-org/gateway",
+      "label": "minha-org/gateway",
+      "useful": 4,
+      "rejected": 3,
+      "ignored": 1,
+      "pending": 0,
+      "judged": 8,
+      "hit_rate": 0.5,
+      "low_sample": false
+    },
+    {
+      "key": "minha-org/greenn-adm",
+      "label": "minha-org/greenn-adm",
+      "useful": 3,
+      "rejected": 2,
+      "ignored": 2,
+      "pending": 0,
+      "judged": 7,
+      "hit_rate": 0.429,
+      "low_sample": false
+    }
+  ],
+  "attention": {
+    "rising": [
+      {
+        "key": "excesso",
+        "label": "Excesso de engenharia",
+        "kind": "source",
+        "rate_now": 1.0,
+        "rate_before": 0.5
+      },
+      {
+        "key": "regras",
+        "label": "Regras do time",
+        "kind": "source",
+        "rate_now": 0.714,
+        "rate_before": 0.333
+      },
+      {
+        "key": "seguranca",
+        "label": "Segurança",
+        "kind": "source",
+        "rate_now": 0.75,
+        "rate_before": 0.2
+      }
+    ],
+    "vanished": [
+      {
+        "key": "engdocs",
+        "label": "Eng-docs",
+        "kind": "source",
+        "before": 3
+      }
+    ],
+    "repeats": [
+      {
+        "dev": "bruno-dev",
+        "key": "testes",
+        "label": "Testes",
+        "kind": "source",
+        "count": 3
+      }
+    ]
+  }
+}

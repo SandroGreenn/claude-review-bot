@@ -1,0 +1,16 @@
+{
+  "name": "review-context",
+  "owner": {
+    "name": "Engenharia"
+  },
+  "metadata": {
+    "description": "Contexto de code review da organização: skill, regras por time e configuração"
+  },
+  "plugins": [
+    {
+      "name": "org-review",
+      "source": "./plugins/org-review",
+      "description": "Review de PR com as mesmas regras e lentes do CI, para rodar localmente"
+    }
+  ]
+}

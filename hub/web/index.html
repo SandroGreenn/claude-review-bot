@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Review Hub</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="theme.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icon.svg" alt="" width="22" height="22">
+      <span>Review Hub</span>
+    </div>
+    <nav class="tabs" aria-label="Seções">
+      <a href="#overview" data-tab="overview">Visão geral</a>
+      <a href="#quality" data-tab="quality">Qualidade</a>
+      <a href="#usage" data-tab="usage">Uso</a>
+      <a href="#rules" data-tab="rules">Regras</a>
+      <a href="#runs" data-tab="runs">Execuções</a>
+      <a href="#memory" data-tab="memory">Memória</a>
+    </nav>
+    <div class="topbar-right">
+      <label class="theme-select">
+        <span class="sr-only">Tema</span>
+        <select id="theme" aria-label="Tema">
+          <option value="auto">Tema do sistema</option>
+          <option value="light">Claro</option>
+          <option value="dark">Escuro</option>
+        </select>
+      </label>
+      <span class="user" id="user" title="Usuário logado"></span>
+    </div>
+  </header>
+
+  <div class="filters" id="filters" role="search" aria-label="Filtros">
+    <label class="field">
+      <span>Time</span>
+      <select id="f-team"><option value="">Todos os times</option></select>
+    </label>
+    <div class="field">
+      <span id="period-label">Período</span>
+      <div class="segmented" role="radiogroup" aria-labelledby="period-label" id="f-preset">
+        <button type="button" role="radio" data-preset="7">7 dias</button>
+        <button type="button" role="radio" data-preset="30">30 dias</button>
+        <button type="button" role="radio" data-preset="90">90 dias</button>
+        <button type="button" role="radio" data-preset="custom">Datas</button>
+      </div>
+    </div>
+    <div class="field custom-range" id="f-custom" hidden>
+      <label><span class="sr-only">De</span><input type="date" id="f-start" aria-label="Data inicial"></label>
+      <span aria-hidden="true">até</span>
+      <label><span class="sr-only">Até</span><input type="date" id="f-end" aria-label="Data final"></label>
+      <button type="button" class="btn" id="f-apply">Aplicar</button>
+    </div>
+    <span class="mock-badge" id="mock-badge" hidden>dados de exemplo</span>
+  </div>
+
+  <main id="main" tabindex="-1"></main>
+
+  <div class="tooltip" id="tooltip" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="rule-dialog" aria-labelledby="rule-dialog-title">
+    <form method="dialog" id="rule-form" class="rule-form">
+      <h2 id="rule-dialog-title">Propor regra</h2>
+      <p class="hint">O painel não grava nada: ele monta o arquivo e abre a criação dele no GitHub, onde você abre o PR para outro techlead aprovar.</p>
+      <label class="field-block">
+        <span>Título</span>
+        <input name="title" required maxlength="120" placeholder="Ex.: Valor monetário em float">
+      </label>
+      <div class="grid-2">
+        <label class="field-block">
+          <span>Severidade</span>
+          <select name="severity">
+            <option value="BLOQUEIA">BLOQUEIA (corrigir agora)</option>
+            <option value="AJUSTA">AJUSTA</option>
+          </select>
+        </label>
+        <label class="field-block">
+          <span>Escopo</span>
+          <select name="scope" id="rule-scope"><option value="global">Global (todos os times)</option></select>
+        </label>
+      </div>
+      <label class="field-block">
+        <span>Repos <small>(opcional, separados por vírgula, sem a org)</small></span>
+        <input name="repos" placeholder="greenn-back, gateway">
+      </label>
+      <label class="field-block">
+        <span>Caminhos <small>(opcional, fnmatch)</small></span>
+        <input name="paths" placeholder="src/*, app/*">
+      </label>
+      <label class="field-block">
+        <span>Referência <small>(opcional)</small></span>
+        <input name="reference" placeholder="eng-docs/dinheiro.md §2">
+      </label>
+      <label class="field-block">
+        <span>Texto da regra</span>
+        <textarea name="body" rows="7" required placeholder="O que reportar, o que não reportar e como sugerir a correção."></textarea>
+      </label>
+      <details class="preview">
+        <summary>Prévia do arquivo</summary>
+        <pre id="rule-preview"></pre>
+      </details>
+      <div class="dialog-actions">
+        <button type="button" class="btn" id="rule-cancel">Cancelar</button>
+        <button type="button" class="btn" id="rule-copy">Copiar conteúdo</button>
+        <a class="btn btn-primary" id="rule-open" href="#" target="_blank" rel="noopener noreferrer">Abrir no GitHub</a>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
