@@ -52,7 +52,7 @@ const state = {
   meta: null,
   runsFilter: { repo: "", status: "" },
   memoryRepo: "",
-  rulesFilter: { q: "", scope: "" },
+  rulesFilter: { q: "", repo: "" },
   renderToken: 0,
   lastRoute: null,
 };
@@ -333,9 +333,8 @@ function setupRuleDialog() {
     const { data, content } = ruleContent(form);
     preview.textContent = content;
     const ready = data.title.trim() && data.body.trim() && ruleBaseUrl;
-    const dir = !data.scope || data.scope === "global" ? "global" : `teams/${data.scope}`;
     if (ready) {
-      open.href = `${ruleBaseUrl.replace(/\/$/, "")}/${dir}?filename=${encodeURIComponent(`${slugify(data.title)}.md`)}&value=${encodeURIComponent(content)}`;
+      open.href = `${ruleBaseUrl.replace(/\/$/, "")}?filename=${encodeURIComponent(`${slugify(data.title)}.md`)}&value=${encodeURIComponent(content)}`;
       open.removeAttribute("aria-disabled");
     } else {
       open.href = "#";
@@ -369,16 +368,10 @@ let updateRulePreview = () => {};
 function openRuleDialog(prefill = {}) {
   const dialog = document.getElementById("rule-dialog");
   const form = document.getElementById("rule-form");
-  const scope = document.getElementById("rule-scope");
-  scope.replaceChildren(
-    h("option", { value: "global" }, "Global (todos os times)"),
-    ...(state.meta?.teams || []).map((team) => h("option", { value: team.id }, `Time: ${team.name}`)),
-  );
   form.reset();
   for (const [key, value] of Object.entries(prefill)) {
     if (form.elements[key] && value) form.elements[key].value = value;
   }
-  if (!prefill.scope && state.filters.team) scope.value = state.filters.team;
   updateRulePreview();
   dialog.showModal();
   form.elements.title.focus();
@@ -391,16 +384,16 @@ async function pageRules() {
   const body = h("div", { class: "table-wrap" });
   const renderTable = () => {
     const q = state.rulesFilter.q.trim().toLowerCase();
-    const sc = state.rulesFilter.scope;
+    const repo = state.rulesFilter.repo;
+    const short = repo.split("/").pop().toLowerCase();
     const rows = all
       .filter((r) => !q || `${r.id} ${r.title}`.toLowerCase().includes(q))
-      .filter((r) => !sc || (sc === "global" ? r.scope === "global" : r.scope === sc))
+      .filter((r) => !repo || !r.repos?.length || [].concat(r.repos).some((x) => x.split("/").pop().toLowerCase() === short))
       .sort((a, b) => (b.comments || 0) - (a.comments || 0))
       .map((r) => ({ ...r, __class: r.active === false ? "inactive" : null }));
     body.replaceChildren(simpleTable(
       [
         { label: "Regra", render: (r) => h("div", {}, [h("div", {}, r.title), h("small", { class: "num" }, r.id)]) },
-        { label: "Escopo", render: (r) => (r.scope === "global" ? "Global" : teamName(r.scope)) },
         { label: "Severidade", render: (r) => chip(SEVERITY_LABELS[r.severity] || r.severity, `sev-${r.severity}`) },
         { label: "Ativa", render: (r) => (r.active === false ? "não" : "sim") },
         { label: "Onde vale", render: (r) => [r.repos?.length ? `repos: ${[].concat(r.repos).join(", ")}` : "todos os repos", h("br"), h("small", {}, r.paths?.length ? `paths: ${[].concat(r.paths).join(", ")}` : "qualquer arquivo")] },
@@ -414,20 +407,19 @@ async function pageRules() {
   };
   const search = h("input", { type: "search", placeholder: "Buscar regra", "aria-label": "Buscar regra", value: state.rulesFilter.q });
   search.addEventListener("input", () => { state.rulesFilter.q = search.value; renderTable(); });
-  const scope = h("select", { "aria-label": "Escopo" }, [
-    h("option", { value: "" }, "Todos os escopos"),
-    h("option", { value: "global" }, "Global"),
-    ...(state.meta?.teams || []).map((team) => h("option", { value: team.id }, team.name)),
+  const repoSel = h("select", { "aria-label": "Vale no repositório" }, [
+    h("option", { value: "" }, "Todos os repositórios"),
+    ...(state.meta?.repos || []).map((r) => h("option", { value: r.name }, r.name)),
   ]);
-  scope.value = state.rulesFilter.scope;
-  scope.addEventListener("change", () => { state.rulesFilter.scope = scope.value; renderTable(); });
+  repoSel.value = state.rulesFilter.repo;
+  repoSel.addEventListener("change", () => { state.rulesFilter.repo = repoSel.value; renderTable(); });
   renderTable();
   return [
-    pageHead("Regras", "Regras versionadas no repositório de contexto: valem no CI e na skill local dos devs."),
+    pageHead("Regras", "Regras da organização, versionadas no repositório de contexto: valem no CI e na skill local dos devs. Repos e caminhos dizem em que parte do produto cada uma vale."),
     card([
       h("div", { class: "toolbar" }, [
         h("label", { class: "field" }, [h("span", {}, "Buscar"), search]),
-        h("label", { class: "field" }, [h("span", {}, "Escopo"), scope]),
+        h("label", { class: "field" }, [h("span", {}, "Vale em"), repoSel]),
         h("span", { class: "spacer" }),
         h("button", { type: "button", class: "btn btn-primary", onclick: () => openRuleDialog() }, "Propor regra"),
       ]),
@@ -592,10 +584,8 @@ async function pageMemory() {
   const memories = [...(data.memories || [])].sort((a, b) => (b.count || 1) - (a.count || 1));
   const candidates = memories.filter((m) => (m.count || 1) >= 3).length;
   const toRule = (m) => {
-    const repo = repos.find((r) => r.name === m.repo);
     openRuleDialog({
       title: `Não reportar: ${m.title}`,
-      scope: repo?.team || "",
       repos: m.repo ? m.repo.split("/").pop() : "",
       paths: m.path || "",
       severity: "AJUSTA",

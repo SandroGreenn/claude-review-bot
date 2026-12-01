@@ -26,7 +26,7 @@ flowchart LR
     end
     subgraph ctx["review-context (repo privado da org)"]
       CFG[config.toml<br/>times, repos, tiers, limites]
-      RUL[rules/global + rules/teams/&lt;time&gt;]
+      RUL[rules/: regras da org<br/>repos/paths por parte do produto]
       SK[skill org-review:review-pr<br/>lentes + contraditório]
       WF[workflow reutilizável]
     end
@@ -53,7 +53,7 @@ flowchart LR
    quando a ingestão falha. A VM nunca guarda código: só findings e métricas.
 2. **O mesmo contexto no CI e na máquina do dev.** Regras, lentes e config vivem no repo `review-context`, que é
    também um plugin do Claude Code. O dev roda `/org-review:review-pr` antes de abrir o PR e recebe o mesmo
-   review, com as mesmas regras do time.
+   review, com as mesmas regras.
 3. **Genérico por configuração.** Times, repositórios, branch alvo, tiers e orçamento ficam no `config.toml`.
    Adotar um repo = 1 entrada no config + 1 arquivo de workflow. Exemplo: `greenn-back` e `greenn-adm` revisam
    PRs para `main`, e os demais para `staging`.
@@ -64,7 +64,7 @@ flowchart LR
 |---|---|---|
 | Tiers de modelo por tamanho, arquivo de risco e repo PCI (nunca desce) | Paulo | `[[tiers]]` e `[selection]` no config; calibrar com o custo medido no piloto |
 | Re-review incremental (`último SHA..head`), "não repita" os comentários anteriores, skip "já revisado" e "nada novo" | Paulo | o `plan` descobre o último review do bot pelo próprio GitHub, sem depender do hub |
-| Regras do time versionadas com `severity`, `repos`, `paths`, `reference` | Paulo | `rules/global/` e `rules/teams/<time>/`, uma regra = um arquivo, mudança via PR |
+| Regras do time versionadas com `severity`, `repos`, `paths`, `reference` | Paulo | `rules/`, uma regra = um arquivo, mudança via PR. Sem regra por time: todas são da organização, e `repos`/`paths` limitam a regra a uma parte do produto |
 | Sinais de qualidade: código corrigido perto da linha, arquivo citado mudou, resposta do dev classificada por Haiku | Paulo | coletor do hub, sem clone (API compare do GitHub) |
 | Abas Uso / Qualidade / Regras, "precisa de atenção" (lente piorando, lente que sumiu, dev repetindo erro) | Paulo | painel do hub, com filtro por time |
 | Publicação segura: valida linha no diff, segredo na saída bloqueia, `@menção` neutralizada, teto de inline, fallback 422 | Paulo + Hugo | `publish.py` |
@@ -115,7 +115,7 @@ VM: uma instância pequena (2 vCPU, 2 GB) + bucket de backup. Runners do GitHub 
 | Fase | Duração | Escopo | Critério para avançar |
 |---|---|---|---|
 | 0. Piloto | 3 semanas | 2 times (ex.: TechFin e mais um), 3–4 repos, regras migradas do pr-reviewer | Taxa de acerto ≥ 60%, custo dentro do orçamento, sem reclamação de ruído |
-| 1. Expansão | 1 mês | Times voluntários, cada um com suas regras em `rules/teams/<time>` | Taxa estável por time, regras novas entrando por PR |
+| 1. Expansão | 1 mês | Times voluntários, trazendo as regras das suas partes do produto para `rules/` | Taxa estável por time, regras novas entrando por PR |
 | 2. Padrão | — | Todos os repos ativos | Revisão mensal de custo, tiers e regras no painel |
 
 O review do bot **não bloqueia merge** (evento `COMMENT`). O auto-approve sem achados fica desligado até o time pedir.
@@ -123,7 +123,7 @@ O review do bot **não bloqueia merge** (evento `COMMENT`). O auto-approve sem a
 ## Decisões pedidas aos techleads
 
 1. Aprovar o piloto e escolher os times/repos.
-2. Donos do `review-context`: quem aprova PR de regra global e quem aprova regra de cada time.
+2. Donos do `review-context`: quem aprova PR de regra (CODEOWNERS; pode ser por prefixo de arquivo, ex.: `rules/checkout-*` com o techlead do checkout).
 3. Gatilho por time: review automático em todo PR ou só com `/review`.
 4. Orçamento diário por time no piloto.
 5. Ok de compliance/segurança para enviar código à API da Anthropic (atenção a gateway e new-checkout, PCI).

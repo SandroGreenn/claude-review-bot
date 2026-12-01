@@ -87,17 +87,17 @@ Regras de resolução:
 ## 2. Regras (`context/plugins/org-review/rules/`)
 
 ```
-rules/global/<id>.md          # vale para todos os times
-rules/teams/<team-id>/<id>.md # vale só para os repos daquele time
+rules/<id>.md                 # todas as regras da organização, numa pasta só
 ```
 
-Arquivo Markdown com cabeçalho (mesmo formato do pr-reviewer, com escopo de time pela pasta):
+Não há regra por time. Uma regra que só vale numa parte do produto (checkout, repasse, um domínio do greenn-back)
+diz isso com `repos` e `paths`. Arquivo Markdown com cabeçalho (mesmo formato do pr-reviewer):
 
 ```markdown
 ---
 title: Valor monetário em float
 severity: BLOQUEIA            # BLOQUEIA | AJUSTA
-repos: greenn-back, gateway   # opcional: restringe a estes repos (nome sem org); vazio = todos do escopo
+repos: greenn-back, gateway   # opcional: restringe a estes repos (nome sem org); vazio = todos
 paths: src/*, app/*           # opcional: só se algum arquivo alterado casar (fnmatch); vazio = qualquer
 reference: eng-docs/dinheiro.md §2   # opcional: de onde vem a regra
 active: true                  # opcional, padrão true
@@ -105,8 +105,8 @@ active: true                  # opcional, padrão true
 Texto da regra: o que reportar, o que não reportar e como sugerir a correção.
 ```
 
-**Id da regra** = `<escopo>/<nome-do-arquivo-sem-.md>`, ex.: `global/dinheiro-float`, `techfin/dominio-sem-justificativa`.
-Uma regra se aplica a um PR quando: está ativa, o escopo é `global` ou o time do repo, `repos` vazio ou contém o repo,
+**Id da regra** = nome do arquivo sem `.md`, ex.: `dinheiro-float`, `dominio-sem-justificativa`.
+Uma regra se aplica a um PR quando: está ativa, `repos` vazio ou contém o repo,
 e `paths` vazio ou casa algum arquivo de produção alterado.
 
 ## 3. Saída do review (JSON validado por `--json-schema`)
@@ -124,7 +124,7 @@ Arquivo: `context/plugins/org-review/schema/review-output.json`.
     {"path": "src/fee.py", "line": 42, "start_line": null,
      "body": "Arredonda antes de somar, a soma dos repasses pode sair 1 centavo menor. Arredonde só no total.",
      "severity": "BLOQUEIA", "timing": "corrigir_agora", "origin": "introduzido",
-     "source": "negocio", "title": "Arredondamento antes da soma", "rule": "global/dinheiro-float",
+     "source": "negocio", "title": "Arredondamento antes da soma", "rule": "dinheiro-float",
      "evidence": "trecho literal do código que prova o problema",
      "customer_impact": "seller recebe 1 centavo a menos por split",
      "counterpoint": {"argument": "o total é recalculado depois", "why_it_fails": "recalcula só a exibição, o repasse usa as parcelas"}}
@@ -183,7 +183,7 @@ Idempotente por `run_key` (reenvio substitui).
   "findings": [
     {"key": "C1", "kind": "inline", "path": "src/fee.py", "line": 42, "start_line": null,
      "severity": "BLOQUEIA", "timing": "corrigir_agora", "origin": "introduzido",
-     "source": "negocio", "title": "...", "rule": "global/dinheiro-float",
+     "source": "negocio", "title": "...", "rule": "dinheiro-float",
      "body": "...", "evidence": "...", "customer_impact": "...",
      "counterpoint": {"argument": "...", "why_it_fails": "..."}, "comment_id": 55501}
   ]

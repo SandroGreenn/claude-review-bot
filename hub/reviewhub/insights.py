@@ -289,16 +289,12 @@ def rules(conn: sqlite3.Connection, team: str | None, start: str | None, end: st
     base_url = base["value"] if base else None
     groups = {g["key"]: g for g in group_by(published(conn, team, start, end), "rule", lambda k: k)}
     out = []
-    sql = "SELECT * FROM context_rules"
-    params: tuple = ()
-    if team:
-        sql += " WHERE scope IN ('global', ?)"
-        params = (team,)
-    for r in db.rows(conn, sql + " ORDER BY scope, id", params):
+    # Regras são da organização: a lista é sempre a mesma; o filtro de time só muda os números.
+    for r in db.rows(conn, "SELECT * FROM context_rules ORDER BY id"):
         g = groups.get(r["id"]) or _finish(_empty_group(r["id"], r["title"]))
         out.append({
             **g, "id": r["id"], "label": r["title"], "title": r["title"], "severity": r["severity"],
-            "scope": r["scope"], "repos": json.loads(r["repos"]), "paths": json.loads(r["paths"]),
+            "repos": json.loads(r["repos"]), "paths": json.loads(r["paths"]),
             "reference": r["reference"], "active": bool(r["active"]),
             "url": f"{base_url}/blob/main/{r['file_path']}" if base_url else None,
             "comments": g["useful"] + g["rejected"] + g["ignored"] + g["pending"],

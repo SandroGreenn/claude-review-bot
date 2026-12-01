@@ -202,7 +202,7 @@
   ],
   "by_rule": [
     {
-      "key": "global/log-dado-sensivel",
+      "key": "log-dado-sensivel",
       "label": "Dado sensível em log",
       "useful": 0,
       "rejected": 3,
@@ -213,7 +213,7 @@
       "low_sample": true
     },
     {
-      "key": "global/dinheiro-float",
+      "key": "dinheiro-float",
       "label": "Valor monetário em float",
       "useful": 1,
       "rejected": 0,
@@ -224,7 +224,7 @@
       "low_sample": true
     },
     {
-      "key": "plataforma/terraform-sem-tag",
+      "key": "terraform-sem-tag",
       "label": "Recurso Terraform sem tags de custo",
       "useful": 0,
       "rejected": 1,
@@ -235,7 +235,7 @@
       "low_sample": true
     },
     {
-      "key": "techfin/dominio-sem-justificativa",
+      "key": "dominio-sem-justificativa",
       "label": "Pasta em Domain que não é domínio",
       "useful": 1,
       "rejected": 0,

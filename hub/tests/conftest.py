@@ -53,7 +53,7 @@ def payload(**over):
         "findings": [
             {"key": "C1", "kind": "inline", "path": "src/fee.py", "line": 42, "severity": "BLOQUEIA",
              "timing": "corrigir_agora", "origin": "introduzido", "source": "negocio",
-             "title": "Arredondamento antes da soma", "rule": "global/dinheiro-float",
+             "title": "Arredondamento antes da soma", "rule": "dinheiro-float",
              "body": "Arredonda antes de somar.", "evidence": "round(a)+round(b)", "customer_impact": "1 centavo",
              "counterpoint": {"argument": "recalcula depois", "why_it_fails": "só na exibição"}, "comment_id": 5501},
             {"key": "C2", "kind": "inline", "path": "src/split.py", "line": 10, "severity": "AJUSTA",

@@ -1,6 +1,6 @@
 # review-context
 
-Contexto **único** do review automático de PRs da organização: a skill, as regras por time e a configuração.
+Contexto **único** do review automático de PRs da organização: a skill, as regras da organização e a configuração.
 O mesmo conteúdo roda em dois lugares:
 
 | Onde | Como |
@@ -16,8 +16,7 @@ O hub (métricas, sinais de qualidade, painel) é opcional: fora do ar, o review
 .claude-plugin/marketplace.json            marketplace "review-context"
 plugins/org-review/
   config.toml                              times, repos (time + branch alvo), tiers, limites, ignorados
-  rules/global/*.md                        regras de todos os times
-  rules/teams/<time>/*.md                  regras de um time
+  rules/*.md                               regras da organização (repos/paths limitam a uma parte do produto)
   skills/review-pr/                        a skill: SKILL.md, lentes, contraditório, formato
   schema/review-output.json                saída estruturada exigida no CI
   scripts/review_context.py                plan (CI) e context (local)
@@ -78,23 +77,26 @@ quando corrigir. Para trazer a memória de descartes do hub, exporte `ORG_REVIEW
 
 ## Escrever uma regra
 
-Arquivo em `rules/global/<id>.md` (todos os times) ou `rules/teams/<time>/<id>.md`:
+Todas as regras são da organização e ficam juntas em `rules/<id>.md`. Não há regra por time: uma regra que só
+faz sentido numa parte do produto (checkout, repasse, domínio do greenn-back) usa `repos` e `paths` para dizer
+onde vale. Sem `repos` e `paths`, vale em todo PR.
 
 ```markdown
 ---
 title: Valor monetário em float
 severity: BLOQUEIA            # BLOQUEIA | AJUSTA
-repos: greenn-back, gateway   # opcional
-paths: src/*, app/*           # opcional (fnmatch, "*" casa "/")
+repos: greenn-back, gateway   # opcional: só nesses repos
+paths: src/*, app/*           # opcional: só se o PR mexe nesses caminhos (fnmatch, "*" casa "/")
 reference: eng-docs/dinheiro.md §2
 active: true
 ---
 O que reportar, o que não reportar e como sugerir a correção.
 ```
 
-O id é `<escopo>/<arquivo>` (ex.: `techfin/idempotencia-repasse`) e aparece nas métricas do hub.
+O id é o nome do arquivo (ex.: `idempotencia-repasse`) e aparece nas métricas do hub. Use um prefixo quando
+ajudar a achar (ex.: `checkout-...`, `repasse-...`).
 Regra técnica que já existe nos docs de engenharia é citada em `reference`, não copiada. Toda regra entra por PR
-com aprovação de um techlead do time.
+com aprovação dos donos do `review-context` (CODEOWNERS).
 
 ## Classificação dos achados
 

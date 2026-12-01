@@ -102,7 +102,6 @@ def ignore_globs(config: dict) -> list[str]:
 @dataclass
 class Rule:
     id: str
-    scope: str
     title: str
     severity: str
     repos: tuple[str, ...]
@@ -112,8 +111,9 @@ class Rule:
     text: str
     file: str = ""
 
-    def applies_to(self, team: str, repo: str, files: list[str]) -> bool:
-        if not self.active or self.scope not in ("global", team):
+    def applies_to(self, repo: str, files: list[str]) -> bool:
+        """Toda regra é da organização; `repos` e `paths` restringem a uma parte do produto."""
+        if not self.active:
             return False
         short = repo.split("/", 1)[-1].lower()
         if self.repos and short not in {r.lower().split("/", 1)[-1] for r in self.repos}:
@@ -127,7 +127,7 @@ def _split(value: str | None) -> tuple[str, ...]:
     return tuple(v.strip() for v in (value or "").split(",") if v.strip())
 
 
-def parse_rule(path: Path, scope: str) -> Rule:
+def parse_rule(path: Path) -> Rule:
     raw = path.read_text(encoding="utf-8")
     meta: dict[str, str] = {}
     text = raw
@@ -143,8 +143,7 @@ def parse_rule(path: Path, scope: str) -> Rule:
     if not meta.get("title"):
         raise ValueError(f"{path}: falta title")
     return Rule(
-        id=f"{scope}/{path.stem}",
-        scope=scope,
+        id=path.stem,
         title=meta["title"],
         severity=severity,
         repos=_split(meta.get("repos")),
@@ -158,12 +157,7 @@ def parse_rule(path: Path, scope: str) -> Rule:
 
 def load_rules(rules_dir: str | Path | None = None) -> list[Rule]:
     root = Path(rules_dir or DEFAULT_RULES)
-    rules = [parse_rule(p, "global") for p in sorted((root / "global").glob("*.md"))]
-    teams_dir = root / "teams"
-    if teams_dir.is_dir():
-        for team_dir in sorted(d for d in teams_dir.iterdir() if d.is_dir()):
-            rules += [parse_rule(p, team_dir.name) for p in sorted(team_dir.glob("*.md"))]
-    return rules
+    return [parse_rule(p) for p in sorted(root.glob("*.md")) if p.name.lower() != "readme.md"]
 
 
 # --- Tiers ------------------------------------------------------------------------------

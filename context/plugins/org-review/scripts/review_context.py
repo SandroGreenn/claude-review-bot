@@ -282,7 +282,7 @@ def build_plan(args) -> tuple[dict, str]:
     if not allowed:
         return skip(why)
 
-    rules = [r for r in rules_all if r.applies_to(settings.team, args.repo, pr_files)]
+    rules = [r for r in rules_all if r.applies_to(args.repo, pr_files)]
     plan["rules"] = [r.id for r in rules]
     previous = previous_comments(args.repo, args.pr, token, bot_login) if plan["mode"] == "incremental" else []
     mems = memories(hub_url, hub_token, args.repo, files)
@@ -333,7 +333,7 @@ def cmd_context(args) -> int:
     rows = lib.numstat(f"{diff_base}...{args.head}", cwd=args.cwd)
     files, ignored, lines = split_files(rows, lib.ignore_globs(config))
     tier, reason = lib.select_tier(config, lines, files, settings.pci)
-    rules = [r for r in lib.load_rules(args.rules) if r.applies_to(settings.team, repo, files)]
+    rules = [r for r in lib.load_rules(args.rules) if r.applies_to(repo, files)]
     hub_url = os.environ.get("ORG_REVIEW_HUB_URL")
     mems = memories(hub_url, os.environ.get("ORG_REVIEW_HUB_TOKEN"), repo, files) if hub_url else []
     plan = {

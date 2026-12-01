@@ -132,8 +132,7 @@ CREATE TABLE IF NOT EXISTS context_repos (
     docs_paths    TEXT NOT NULL DEFAULT '[]'           -- JSON
 );
 CREATE TABLE IF NOT EXISTS context_rules (
-    id        TEXT PRIMARY KEY,                        -- global/<nome> | <team>/<nome>
-    scope     TEXT NOT NULL,                           -- global | <team-id>
+    id        TEXT PRIMARY KEY,                        -- nome do arquivo, sem .md
     title     TEXT NOT NULL,
     severity  TEXT,
     repos     TEXT NOT NULL DEFAULT '[]',              -- JSON

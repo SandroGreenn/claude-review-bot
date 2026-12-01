@@ -116,11 +116,11 @@ def test_panel_routes_with_seeded_data(client, conn):
     rules = client.get("/api/rules?start=2000-01-01", headers=USER).json()
     assert rules["new_rule_url"] == "https://github.com/minha-org/review-context/new/main/plugins/org-review/rules"
     ids = {r["id"] for r in rules["rules"]}
-    assert "techfin/dominio-sem-justificativa" in ids and "global/dinheiro-float" in ids
-    r0 = next(r for r in rules["rules"] if r["id"] == "global/dinheiro-float")
-    assert r0["url"].endswith("/blob/main/plugins/org-review/rules/global/dinheiro-float.md")
-    only_techfin = {r["scope"] for r in client.get("/api/rules?team=techfin", headers=USER).json()["rules"]}
-    assert only_techfin == {"global", "techfin"}
+    assert "dominio-sem-justificativa" in ids and "dinheiro-float" in ids
+    r0 = next(r for r in rules["rules"] if r["id"] == "dinheiro-float")
+    assert r0["url"].endswith("/blob/main/plugins/org-review/rules/dinheiro-float.md")
+    techfin = {r["id"] for r in client.get("/api/rules?team=techfin", headers=USER).json()["rules"]}
+    assert techfin == ids  # regras são da organização; o time só filtra os números
 
     runs = client.get("/api/runs?limit=10", headers=USER).json()["runs"]
     assert len(runs) == 10
@@ -146,18 +146,18 @@ def test_context_sync_from_git_repo(tmp_path, db_file):
     target = tmp_path / "checkout"
     res = context_sync.sync(c, target, repo_url=str(origin), token=None)
     assert res == {"teams": 3, "repos": 5, "rules": 5}
-    rule = c.execute("SELECT * FROM context_rules WHERE id = 'techfin/dominio-sem-justificativa'").fetchone()
-    assert rule["scope"] == "techfin" and rule["severity"] == "BLOQUEIA"
+    rule = c.execute("SELECT * FROM context_rules WHERE id = 'dominio-sem-justificativa'").fetchone()
+    assert rule["severity"] == "BLOQUEIA"
     assert rule["repos"] == '["greenn-back"]' and rule["paths"] == '["src/domain/*"]'
 
     # regra nova no repo de origem chega na próxima sincronização (pull)
-    new = origin / "plugins/org-review/rules/global/nova.md"
+    new = origin / "plugins/org-review/rules/nova.md"
     new.write_text("---\ntitle: Nova\nseverity: AJUSTA   # comentário\nactive: false\n---\ntexto\n")
     subprocess.run(["git", "-C", str(origin), "add", "-A"], check=True)
     subprocess.run(["git", "-C", str(origin), "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "n"],
                    check=True)
     assert context_sync.sync(c, target, repo_url=str(origin), token=None)["rules"] == 6
-    nova = c.execute("SELECT severity, active FROM context_rules WHERE id = 'global/nova'").fetchone()
+    nova = c.execute("SELECT severity, active FROM context_rules WHERE id = 'nova'").fetchone()
     assert tuple(nova) == ("AJUSTA", 0)
     assert context_sync.web_url("https://x-access-token:abc@github.com/o/r.git") == "https://github.com/o/r"
 

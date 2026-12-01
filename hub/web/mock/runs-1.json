@@ -32,7 +32,7 @@
    "origin": "introduzido",
    "source": "negocio",
    "title": "Arredondamento antes da soma",
-   "rule": "global/dinheiro-float",
+   "rule": "dinheiro-float",
    "body": "Arredonda cada parcela antes de somar, a soma dos repasses pode sair 1 centavo menor que o total. Arredonde só no fim e jogue a sobra na primeira parcela.",
    "evidence": "$parts[] = round($total * $pct, 2);",
    "customer_impact": "Seller recebe 1 centavo a menos em splits com 3+ recebedores; conciliação acusa diferença.",

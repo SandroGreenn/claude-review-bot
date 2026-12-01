@@ -37,7 +37,7 @@
    "id": 4,
    "repo": "minha-org/new-checkout",
    "source": "regras",
-   "rule": "checkout/gateway-sem-idempotencia",
+   "rule": "gateway-sem-idempotencia",
    "path": "src/api/pix.ts",
    "title": "Pix sem idempotency key",
    "reason": "o endpoint de Pix do adquirente é idempotente pelo txid",

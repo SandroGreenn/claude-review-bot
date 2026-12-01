@@ -254,8 +254,8 @@
  ],
  "by_rule": [
   {
-   "key": "global/dinheiro-float",
-   "label": "global/dinheiro-float",
+   "key": "dinheiro-float",
+   "label": "dinheiro-float",
    "useful": 9,
    "rejected": 1,
    "ignored": 0,
@@ -265,8 +265,8 @@
    "low_sample": false
   },
   {
-   "key": "techfin/dominio-sem-justificativa",
-   "label": "techfin/dominio-sem-justificativa",
+   "key": "dominio-sem-justificativa",
+   "label": "dominio-sem-justificativa",
    "useful": 5,
    "rejected": 2,
    "ignored": 1,
@@ -276,8 +276,8 @@
    "low_sample": false
   },
   {
-   "key": "checkout/gateway-sem-idempotencia",
-   "label": "checkout/gateway-sem-idempotencia",
+   "key": "gateway-sem-idempotencia",
+   "label": "gateway-sem-idempotencia",
    "useful": 3,
    "rejected": 0,
    "ignored": 0,
@@ -414,8 +414,8 @@
   ],
   "vanished": [
    {
-    "key": "techfin/log-sem-contexto",
-    "label": "techfin/log-sem-contexto",
+    "key": "log-sem-contexto",
+    "label": "log-sem-contexto",
     "before": 4
    }
   ],

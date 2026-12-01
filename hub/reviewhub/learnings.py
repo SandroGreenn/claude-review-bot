@@ -119,12 +119,11 @@ def build_report(conn: sqlite3.Connection, days: int = 30, min_count: int = 3, t
         reason = (c["reasons"] or "").split(" | ")[0]
         out.append(f"### {c['repo']} · {what}: {c['n']} contestações")
         out.append(f"- Motivos: {(c['reasons'] or '')[:400]}")
-        team_id = c["team"] or "geral"
         if base_url:
             name = _slug(f"nao-comentar-{c['title'] or what}")
             body = RULE_TEMPLATE.format(title=f"Não comentar: {c['title'] or what}", repo=c["repo"].split("/")[-1],
                                         path=c["path"] or "", reason=reason, count=c["n"])
-            url = (f"{base_url}/new/main/plugins/org-review/rules/teams/{quote(team_id)}"
+            url = (f"{base_url}/new/main/plugins/org-review/rules"
                    f"?filename={quote(name)}.md&value={quote(body)}")
             out.append(f"- {_link(url, 'Criar regra no repo de contexto')} (abre o editor do GitHub; vira PR para revisão)")
         out.append("")

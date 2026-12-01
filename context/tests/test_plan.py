@@ -37,10 +37,10 @@ class PlanSemGitHubTest(unittest.TestCase):
         self.assertEqual(plan["ignored_files"], ["tests/test_fee.py"])
         self.assertEqual(plan["lines_changed"], 20)
         self.assertEqual((plan["tier"]["name"], plan["review_mode"]), ("small", "rapida"))
-        self.assertIn("global/dinheiro-float", plan["rules"])
-        self.assertNotIn("techfin/dominio-sem-justificativa", plan["rules"])
+        self.assertIn("dinheiro-float", plan["rules"])
+        self.assertNotIn("dominio-sem-justificativa", plan["rules"])
         self.assertIn("origin/main...HEAD", ctx)
-        self.assertIn("[global/dado-sensivel-em-log]", ctx)
+        self.assertIn("[dado-sensivel-em-log]", ctx)
         self.assertIn("`.eng-docs/`", ctx)
 
     def test_base_fora_do_escopo(self):
@@ -76,7 +76,7 @@ class PlanSemGitHubTest(unittest.TestCase):
         write(self.cwd, "src/domain/Pix/Actions/Criar.php", "<?php\n")
         commit(self.cwd, "domain")
         plan, ctx = run_plan(self.cwd)
-        self.assertIn("techfin/dominio-sem-justificativa", plan["rules"])
+        self.assertIn("dominio-sem-justificativa", plan["rules"])
         self.assertIn("domínio de fato", ctx)
 
     def test_diff_grande(self):
@@ -190,7 +190,7 @@ class ContextLocalTest(unittest.TestCase):
             review_context.main(["--cwd", cwd, "context", "--base", "main"])
         text = "".join(call.args[0] for call in out.write.call_args_list)
         self.assertIn("fora do `config.toml`", text)
-        self.assertNotIn("techfin/", text)
+        self.assertNotIn("[dominio-sem-justificativa]", text)
 
 
 if __name__ == "__main__":

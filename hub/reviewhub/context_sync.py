@@ -69,22 +69,16 @@ def _split(value: str | None) -> list[str]:
 def load_rules(root: Path) -> list[dict]:
     rules_dir = root / RULES_DIR
     out = []
-    for path in sorted(rules_dir.rglob("*.md")):
+    for path in sorted(rules_dir.glob("*.md")):
         rel = path.relative_to(rules_dir)
-        parts = rel.parts
-        if parts[0] == "global" and len(parts) == 2:
-            scope = "global"
-        elif parts[0] == "teams" and len(parts) == 3:
-            scope = parts[1]
-        else:
-            continue  # README e arquivos fora do layout
+        if path.name.lower() == "readme.md":
+            continue
         meta, body = parse_frontmatter(path.read_text(encoding="utf-8"))
         if not meta.get("title"):
             log.warning("regra sem title ignorada: %s", rel)
             continue
         out.append({
-            "id": f"{scope}/{path.stem}",
-            "scope": scope,
+            "id": path.stem,
             "title": meta["title"],
             "severity": meta.get("severity") or None,
             "repos": _split(meta.get("repos")),
@@ -138,9 +132,9 @@ def load(conn: sqlite3.Connection, root: Path, repo_web_url: str | None = None) 
               int(bool(r.get("pci"))), json.dumps(r.get("docs_paths", []))) for r in repos],
         )
         conn.executemany(
-            "INSERT INTO context_rules (id, scope, title, severity, repos, paths, reference, active, file_path, body)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            [(r["id"], r["scope"], r["title"], r["severity"], json.dumps(r["repos"]), json.dumps(r["paths"]),
+            "INSERT INTO context_rules (id, title, severity, repos, paths, reference, active, file_path, body)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [(r["id"], r["title"], r["severity"], json.dumps(r["repos"]), json.dumps(r["paths"]),
               r["reference"], int(r["active"]), r["file_path"], r["body"]) for r in rules],
         )
     return {"teams": len(teams), "repos": len(repos), "rules": len(rules)}

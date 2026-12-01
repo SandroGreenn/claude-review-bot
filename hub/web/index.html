@@ -82,16 +82,12 @@
           </select>
         </label>
         <label class="field-block">
-          <span>Escopo</span>
-          <select name="scope" id="rule-scope"><option value="global">Global (todos os times)</option></select>
+          <span>Repos <small>(vazio = todos; sem a org)</small></span>
+          <input name="repos" placeholder="greenn-back, gateway">
         </label>
       </div>
       <label class="field-block">
-        <span>Repos <small>(opcional, separados por vírgula, sem a org)</small></span>
-        <input name="repos" placeholder="greenn-back, gateway">
-      </label>
-      <label class="field-block">
-        <span>Caminhos <small>(opcional, fnmatch)</small></span>
+        <span>Caminhos <small>(vazio = qualquer arquivo; fnmatch)</small></span>
         <input name="paths" placeholder="src/*, app/*">
       </label>
       <label class="field-block">

@@ -82,11 +82,11 @@ team = "plataforma"
 """
 
 RULES = {
-    "global/dinheiro-float.md": ("Valor monetário em float", "BLOQUEIA", "", "src/*"),
-    "global/log-dado-sensivel.md": ("Dado sensível em log", "BLOQUEIA", "", ""),
-    "techfin/dominio-sem-justificativa.md": ("Pasta em Domain que não é domínio", "BLOQUEIA", "greenn-back", "src/domain/*"),
-    "checkout/idempotencia-gateway.md": ("Chamada ao gateway sem idempotency key", "BLOQUEIA", "", ""),
-    "plataforma/terraform-sem-tag.md": ("Recurso Terraform sem tags de custo", "AJUSTA", "", "*.tf"),
+    "dinheiro-float.md": ("Valor monetário em float", "BLOQUEIA", "", "src/*"),
+    "log-dado-sensivel.md": ("Dado sensível em log", "BLOQUEIA", "", ""),
+    "dominio-sem-justificativa.md": ("Pasta em Domain que não é domínio", "BLOQUEIA", "greenn-back", "src/domain/*"),
+    "idempotencia-gateway.md": ("Chamada ao gateway sem idempotency key", "BLOQUEIA", "gateway, new-checkout", ""),
+    "terraform-sem-tag.md": ("Recurso Terraform sem tags de custo", "AJUSTA", "", "*.tf"),
 }
 
 SOURCES = ["negocio", "seguranca", "arquitetura", "acoplamento", "excesso", "testes", "engdocs", "regras"]
@@ -103,11 +103,8 @@ def write_context(root: Path) -> Path:
     plugin = root / "plugins" / "org-review"
     (plugin / "rules").mkdir(parents=True, exist_ok=True)
     (plugin / "config.toml").write_text(CONFIG, encoding="utf-8")
-    for rel, (title, severity, repos, paths) in RULES.items():
-        scope, name = rel.split("/")
-        folder = plugin / "rules" / ("global" if scope == "global" else f"teams/{scope}")
-        folder.mkdir(parents=True, exist_ok=True)
-        (folder / name).write_text(
+    for name, (title, severity, repos, paths) in RULES.items():
+        (plugin / "rules" / name).write_text(
             f"---\ntitle: {title}\nseverity: {severity}\nrepos: {repos}\npaths: {paths}\n---\nTexto da regra {title}.\n",
             encoding="utf-8")
     (plugin / "rules" / "README.md").write_text("Como escrever regras.\n", encoding="utf-8")
@@ -119,9 +116,11 @@ def seed(conn: sqlite3.Connection, today: date | None = None, weeks: int = 9, se
     today = today or date.today()
     rnd = random.Random(seed_value)
     repos = [(r["name"], r["team"]) for r in conn.execute("SELECT name, team FROM context_repos")]
-    rules_by_team = {}
-    for r in conn.execute("SELECT id, scope FROM context_rules"):
-        rules_by_team.setdefault(r["scope"], []).append(r["id"])
+    rules_by_repo = {}
+    for name, _ in repos:
+        short = name.split("/")[-1]
+        rules_by_repo[name] = [r["id"] for r in conn.execute("SELECT id, repos FROM context_rules")
+                               if not json.loads(r["repos"]) or short in json.loads(r["repos"])]
     run_n = 0
     with db.tx(conn):
         for day_offset in range(weeks * 7 - 1, -1, -1):
@@ -173,7 +172,7 @@ def seed(conn: sqlite3.Connection, today: date | None = None, weeks: int = 9, se
                     source = rnd.choice(SOURCES)
                     if source == "engdocs" and age < 28:
                         source = "arquitetura"  # "engdocs" some nas últimas 4 semanas -> attention.vanished
-                    rule = rnd.choice(rules_by_team.get(team, []) + rules_by_team.get("global", [])) \
+                    rule = rnd.choice(rules_by_repo[repo]) \
                         if source == "regras" else None
                     # "excesso" piora nas últimas 4 semanas para aparecer em attention.rising
                     worse = source == "excesso" and age < 28

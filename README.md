@@ -14,7 +14,7 @@ do Hugo) num serviço da organização.
 
 | Pasta | O que é | Vira |
 |---|---|---|
-| [`context/`](context/) | Plugin `org-review` (skill de review, lentes, contraditório, regras globais e por time, `config.toml`), scripts `plan`/`publish` e o **workflow reutilizável** | repo privado `minha-org/review-context` |
+| [`context/`](context/) | Plugin `org-review` (skill de review, lentes, contraditório, regras da organização, `config.toml`), scripts `plan`/`publish` e o **workflow reutilizável** | repo privado `minha-org/review-context` |
 | [`hub/`](hub/) | API de ingestão, coletor de sinais (GitHub + Claude Haiku), métricas em SQLite e **painel web** | serviço na VM |
 | [`deploy/`](deploy/) | docker-compose da VM: hub, coletor, oauth2-proxy (login GitHub), Caddy (TLS), Litestream (backup) | — |
 | [`docs/`](docs/) | [proposta](docs/proposta.md), [contrato entre as peças](docs/contrato.md), [métricas](docs/metricas.md) | — |
@@ -24,7 +24,7 @@ do Hugo) num serviço da organização.
 1. Um PR é aberto para a branch alvo do repo (ex.: `main` no greenn-back e no greenn-adm, `staging` nos demais),
    ou alguém comenta `/review`.
 2. O workflow lê o `config.toml` e decide se revisa. Escolhe o tier (modelo, effort e teto de custo), o escopo
-   (review completo ou só os commits novos), as regras do time e a memória de descartes. Também busca a tarefa
+   (review completo ou só os commits novos), as regras que valem para aquele repo e arquivos, e a memória de descartes. Também busca a tarefa
    do ClickUp quando houver.
 3. O Claude Code revisa só com ferramentas de leitura, passando pelas lentes e pelo contraditório, e devolve um
    JSON validado.

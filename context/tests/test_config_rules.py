@@ -32,25 +32,33 @@ class RulesTest(unittest.TestCase):
     def setUp(self):
         self.rules = {r.id: r for r in lib.load_rules()}
 
-    def test_ids_e_escopo(self):
-        self.assertIn("global/dinheiro-float", self.rules)
-        self.assertEqual(self.rules["techfin/dominio-sem-justificativa"].scope, "techfin")
-        self.assertEqual(self.rules["techfin/dominio-sem-justificativa"].severity, "BLOQUEIA")
+    def test_ids_sao_o_nome_do_arquivo(self):
+        self.assertEqual(set(self.rules), {"dado-sensivel-em-log", "dinheiro-float", "dominio-sem-justificativa",
+                                           "idempotencia-repasse", "ruido-rejeitado"})
+        self.assertEqual(self.rules["dominio-sem-justificativa"].severity, "BLOQUEIA")
 
-    def test_global_vale_para_qualquer_time(self):
-        self.assertTrue(self.rules["global/dinheiro-float"].applies_to("checkout", "minha-org/gateway", ["a.py"]))
+    def test_regra_sem_repos_vale_em_qualquer_repo(self):
+        self.assertTrue(self.rules["dinheiro-float"].applies_to("minha-org/gateway", ["a.py"]))
+        self.assertTrue(self.rules["dinheiro-float"].applies_to("minha-org/greenn-adm", ["a.py"]))
 
-    def test_regra_de_time_com_repo_e_paths(self):
-        rule = self.rules["techfin/dominio-sem-justificativa"]
-        self.assertTrue(rule.applies_to("techfin", "minha-org/greenn-back", ["src/domain/Pix/Models/Pix.php"]))
-        self.assertFalse(rule.applies_to("techfin", "minha-org/greenn-back", ["app/Http/X.php"]))
-        self.assertFalse(rule.applies_to("techfin", "minha-org/greenn-adm", ["src/domain/X/a.php"]))
-        self.assertFalse(rule.applies_to("checkout", "minha-org/greenn-back", ["src/domain/X/a.php"]))
+    def test_regra_de_uma_parte_do_produto(self):
+        rule = self.rules["dominio-sem-justificativa"]
+        self.assertTrue(rule.applies_to("minha-org/greenn-back", ["src/domain/Pix/Models/Pix.php"]))
+        self.assertFalse(rule.applies_to("minha-org/greenn-back", ["app/Http/X.php"]))
+        self.assertFalse(rule.applies_to("minha-org/greenn-adm", ["src/domain/X/a.php"]))
+
+    def test_readme_nao_e_regra(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "README.md").write_text("como escrever", encoding="utf-8")
+            Path(tmp, "x.md").write_text("---\ntitle: X\n---\ntexto", encoding="utf-8")
+            self.assertEqual([r.id for r in lib.load_rules(tmp)], ["x"])
 
     def test_regra_inativa(self):
-        rule = self.rules["global/dinheiro-float"]
+        rule = self.rules["dinheiro-float"]
         rule.active = False
-        self.assertFalse(rule.applies_to("techfin", "minha-org/greenn-back", ["a.py"]))
+        self.assertFalse(rule.applies_to("minha-org/greenn-back", ["a.py"]))
 
 
 class TierTest(unittest.TestCase):
@@ -79,10 +87,10 @@ class TierTest(unittest.TestCase):
 
 class MarkerTest(unittest.TestCase):
     def test_ida_e_volta(self):
-        text = "Corpo\n\n" + lib.marker("org/r#1#2", "C3", "BLOQUEIA", "corrigir_agora", "regras", "global/x", "techfin")
+        text = "Corpo\n\n" + lib.marker("org/r#1#2", "C3", "BLOQUEIA", "corrigir_agora", "regras", "x", "techfin")
         meta = lib.parse_marker(text)
         self.assertEqual(meta, {"run": "org/r#1#2", "id": "C3", "sev": "BLOQUEIA", "tim": "corrigir_agora",
-                                "src": "regras", "rule": "global/x", "team": "techfin"})
+                                "src": "regras", "rule": "x", "team": "techfin"})
         self.assertEqual(lib.strip_markers(text), "Corpo")
 
     def test_marcador_do_review(self):

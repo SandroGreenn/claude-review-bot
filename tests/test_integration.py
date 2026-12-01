@@ -29,7 +29,7 @@ OUTPUT = {
     "comments": [
         {"path": "src/fee.py", "line": 10, "start_line": None, "body": "Arredonda antes de somar, @fulano.",
          "severity": "BLOQUEIA", "timing": "corrigir_agora", "origin": "introduzido", "source": "negocio",
-         "title": "Arredondamento antes da soma", "rule": "global/dinheiro-float", "evidence": "round(x, 2)",
+         "title": "Arredondamento antes da soma", "rule": "dinheiro-float", "evidence": "round(x, 2)",
          "customer_impact": "seller recebe menos", "counterpoint": COUNTER},
         {"path": "src/fee.py", "line": 300, "start_line": None, "body": "Fora do diff.",
          "severity": "AJUSTA", "timing": "oportunidade", "origin": "introduzido", "source": "testes",
@@ -43,7 +43,7 @@ OUTPUT = {
     "general": [
         {"body": "Faltou idempotência no repasse.", "severity": "BLOQUEIA", "timing": "corrigir_agora",
          "origin": "introduzido", "source": "regras", "title": "Repasse sem idempotência",
-         "rule": "techfin/idempotencia-repasse", "evidence": "-", "customer_impact": "repasse duplicado",
+         "rule": "idempotencia-repasse", "evidence": "-", "customer_impact": "repasse duplicado",
          "counterpoint": COUNTER},
     ],
     "report_markdown": "relatório",
@@ -64,7 +64,7 @@ def test_publish_payload_is_accepted_by_hub(tmp_path):
     items = signals.split_general_items(body)
     assert set(items) == {"G1", "G2"}
     markers = {m["id"]: m for m in signals.parse_markers(body) if m.get("id")}
-    assert markers["G2"]["rule"] == "techfin/idempotencia-repasse"
+    assert markers["G2"]["rule"] == "idempotencia-repasse"
     assert markers["G2"]["team"] == "techfin"
     assert signals.head_markers(body)  # marcador de cabeçalho com o head revisado
 
@@ -89,5 +89,4 @@ def test_hub_reads_real_context_repo(tmp_path):
     repos = {r["name"]: r for r in conn.execute("SELECT * FROM context_repos")}
     assert "minha-org/greenn-back" in repos and "minha-org/greenn-adm" in repos
     rule_ids = {r["id"] for r in conn.execute("SELECT id FROM context_rules")}
-    assert "global/dinheiro-float" in rule_ids
-    assert "techfin/idempotencia-repasse" in rule_ids
+    assert {"dinheiro-float", "idempotencia-repasse", "dominio-sem-justificativa"} <= rule_ids

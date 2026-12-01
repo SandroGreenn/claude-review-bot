@@ -20,7 +20,7 @@ def fake_github(state="closed", merged=True, pulls_for_discover=None):
     backfill_run = f"{REPO}#555#1"
     comments = [
         {"id": 5501, "path": "src/fee.py", "line": 42, "body": "Arredonda antes.\n" + MARK.format(
-            run=f"{REPO}#123#1", id="C1", sev="BLOQUEIA", tim="corrigir_agora", src="negocio", rule="global/dinheiro-float"),
+            run=f"{REPO}#123#1", id="C1", sev="BLOQUEIA", tim="corrigir_agora", src="negocio", rule="dinheiro-float"),
          "user": {"login": "github-actions[bot]", "type": "Bot"}, "reactions": {"+1": 0, "-1": 0},
          "created_at": "2026-11-20T10:00:00Z"},
         {"id": 5502, "path": "src/split.py", "line": 10, "body": "Factory com um uso.\n" + MARK.format(

@@ -11,14 +11,13 @@
    "judged": 10,
    "hit_rate": 0.9,
    "low_sample": false,
-   "id": "global/dinheiro-float",
+   "id": "dinheiro-float",
    "title": "Valor monetário em float",
    "severity": "BLOQUEIA",
-   "scope": "global",
    "repos": [],
    "paths": [],
    "active": true,
-   "url": "https://github.com/minha-org/review-context/blob/main/plugins/org-review/rules/global/dinheiro-float.md",
+   "url": "https://github.com/minha-org/review-context/blob/main/plugins/org-review/rules/dinheiro-float.md",
    "comments": 12
   },
   {
@@ -31,14 +30,13 @@
    "judged": 4,
    "hit_rate": 0.75,
    "low_sample": true,
-   "id": "global/segredo-em-log",
+   "id": "segredo-em-log",
    "title": "Dado sensível em log",
    "severity": "BLOQUEIA",
-   "scope": "global",
    "repos": [],
    "paths": [],
    "active": true,
-   "url": "https://github.com/minha-org/review-context/blob/main/plugins/org-review/rules/global/segredo-em-log.md",
+   "url": "https://github.com/minha-org/review-context/blob/main/plugins/org-review/rules/segredo-em-log.md",
    "comments": 4
   },
   {
@@ -51,10 +49,9 @@
    "judged": 8,
    "hit_rate": 0.625,
    "low_sample": false,
-   "id": "techfin/dominio-sem-justificativa",
+   "id": "dominio-sem-justificativa",
    "title": "Pasta em Domain que não é um domínio de verdade",
    "severity": "BLOQUEIA",
-   "scope": "techfin",
    "repos": [
     "greenn-back"
    ],
@@ -63,7 +60,7 @@
     "src/Domain/*"
    ],
    "active": true,
-   "url": "https://github.com/minha-org/review-context/blob/main/plugins/org-review/rules/teams/techfin/dominio-sem-justificativa.md",
+   "url": "https://github.com/minha-org/review-context/blob/main/plugins/org-review/rules/dominio-sem-justificativa.md",
    "comments": 9
   },
   {
@@ -76,17 +73,16 @@
    "judged": 3,
    "hit_rate": 1.0,
    "low_sample": true,
-   "id": "checkout/gateway-sem-idempotencia",
+   "id": "gateway-sem-idempotencia",
    "title": "Chamada ao gateway sem idempotency key",
    "severity": "BLOQUEIA",
-   "scope": "checkout",
    "repos": [
     "gateway",
     "new-checkout"
    ],
    "paths": [],
    "active": true,
-   "url": "https://github.com/minha-org/review-context/blob/main/plugins/org-review/rules/teams/checkout/gateway-sem-idempotencia.md",
+   "url": "https://github.com/minha-org/review-context/blob/main/plugins/org-review/rules/gateway-sem-idempotencia.md",
    "comments": 5
   },
   {
@@ -99,14 +95,13 @@
    "judged": 0,
    "hit_rate": null,
    "low_sample": true,
-   "id": "plataforma/comentarios-explicativos",
+   "id": "comentarios-explicativos",
    "title": "Comentário que só repete o código",
    "severity": "AJUSTA",
-   "scope": "plataforma",
    "repos": [],
    "paths": [],
    "active": false,
-   "url": "https://github.com/minha-org/review-context/blob/main/plugins/org-review/rules/teams/plataforma/comentarios-explicativos.md",
+   "url": "https://github.com/minha-org/review-context/blob/main/plugins/org-review/rules/comentarios-explicativos.md",
    "comments": 0
   }
  ]
