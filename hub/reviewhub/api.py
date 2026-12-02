@@ -115,6 +115,16 @@ def create_app(db_file: str | None = None, ingest_token: str | None = None, web_
                     end: str | None = Period["end"], conn=Depends(conn_dep)):
         return insights.quality(conn, team, start, end)
 
+    @app.get("/api/devs", dependencies=[Depends(panel_user)])
+    def api_devs(team: str | None = Period["team"], start: str | None = Period["start"],
+                 end: str | None = Period["end"], conn=Depends(conn_dep)):
+        return insights.devs(conn, team, start, end)
+
+    @app.get("/api/devs/{login}", dependencies=[Depends(panel_user)])
+    def api_dev(login: str, team: str | None = Period["team"], start: str | None = Period["start"],
+                end: str | None = Period["end"], conn=Depends(conn_dep)):
+        return insights.dev_detail(conn, login, team, start, end)
+
     @app.get("/api/usage", dependencies=[Depends(panel_user)])
     def api_usage(team: str | None = Period["team"], start: str | None = Period["start"],
                   end: str | None = Period["end"], conn=Depends(conn_dep)):

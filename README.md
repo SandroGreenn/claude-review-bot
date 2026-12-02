@@ -46,6 +46,17 @@ comentário várias vezes.
 
 ![Qualidade: desfecho por semana, taxa por lente, regra, modelo e repo, e o card Precisa de atenção](docs/img/painel-qualidade.png)
 
+**Devs.** O que mais volta nos reviews e para quem: os tipos de apontamento por frequência (regra ou lente) e uma
+matriz dev × tipo, com o autor do PR como responsável. Assim o techlead vê que um dev repete dinheiro em float e outro
+repete falta de teste, e dá o feedback certo para cada um.
+
+![Devs: tipos de apontamento por frequência e matriz dev × tipo](docs/img/painel-devs.png)
+
+Clicando no dev: procedentes por PR contra a média, os tipos que voltam para ele ("3,5× a média"), a evolução por
+semana, cada apontamento com link para o comentário e um resumo pronto para colar no 1:1.
+
+![Visão individual: indicadores do dev, o que mais volta para ele comparado à média, evolução semanal e resumo para o feedback](docs/img/painel-dev-individual.png)
+
 **Execuções.** Cada review com o resumo, a conferência com a tarefa do ClickUp (promessa x entrega) e os achados
 agrupados por quando corrigir. Cada achado mostra o desfecho (acerto, contestado, ignorado), a resposta do dev, a
 evidência e o contraditório.

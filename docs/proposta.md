@@ -38,7 +38,7 @@ flowchart LR
     PUB -.->|métricas, best-effort| HUB
     DEV[Dev na própria máquina] -->|/org-review:review-pr| SK
     subgraph vm["Hub (VM)"]
-      HUB[API + SQLite] --> PAINEL[Painel: Visão geral, Qualidade,<br/>Uso, Regras, Execuções, Memória]
+      HUB[API + SQLite] --> PAINEL[Painel: Visão geral, Qualidade, Devs,<br/>Uso, Regras, Execuções, Memória]
       COL[Coletor: sinais, Haiku,<br/>backfill, custo] --> HUB
     end
     COL -->|lê comentários, threads,<br/>reações, compare| PR
@@ -75,6 +75,7 @@ flowchart LR
 | Promessa x entrega contra a tarefa do ClickUp | Hugo | opcional, com o token do ClickUp no CI |
 | Revisão rápida para PR pequeno | Hugo | tier `small` roda em modo `rapida` (um agente, todas as lentes) |
 | Pré-existente separado do introduzido | Hugo | `origin`; pré-existente vai para o relatório e o painel, não para o PR |
+| Visão por dev: o que mais volta nos reviews e para quem, com resumo pronto para o feedback | novo | aba Devs do painel: tipos por frequência, matriz dev × tipo e visão individual comparada à média |
 
 Não entrou no MVP, mas fica no radar: PRs irmãs da mesma tarefa, grafo de acoplamento (graphify), teste de
 mutação (executa código do PR, exige sandbox próprio), curadoria antes de publicar, link de review compartilhado

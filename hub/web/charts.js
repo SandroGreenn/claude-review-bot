@@ -319,6 +319,76 @@ export function rateBars(groups, { title, labelOf = (g) => g.label || g.key, ari
   return withTable(chart, table, { title });
 }
 
+// ---------- barras horizontais de frequência (empilhadas por desfecho) ----------
+
+// Procedentes primeiro (acerto, aguardando, ignorado) e o contestado por último: a parte cheia à esquerda é o que
+// de fato volta; o vermelho no fim é ruído do bot.
+export const FREQ_SERIES = [
+  OUTCOME_SERIES[0], OUTCOME_SERIES[3], OUTCOME_SERIES[2], OUTCOME_SERIES[1],
+];
+
+/**
+ * Frequência por grupo em barras horizontais empilhadas por desfecho.
+ * rows: [{label, useful, rejected, ignored, pending, ...}]; note(row) = texto à direita (ex.: "em 3 devs").
+ */
+export function countBars(rows, { title, labelOf = (r) => r.label || r.key, note = () => "", ariaLabel, width = 560, max: maxRows = 12, onSelect = null } = {}) {
+  const shown = rows.slice(0, maxRows);
+  const W = Math.max(320, width);
+  const rowH = 30;
+  const labelW = Math.min(230, Math.round(W * 0.34));
+  const noteW = Math.min(170, Math.round(W * 0.22));
+  const barMax = W - labelW - noteW - 40;
+  const H = Math.max(rowH, shown.length * rowH) + 4;
+  const top = Math.max(1, ...shown.map((r) => FREQ_SERIES.reduce((acc, sr) => acc + (r[sr.key] || 0), 0)));
+  const svg = s("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": ariaLabel || title || "Frequência" });
+  svg.append(s("line", { class: "axis-line", x1: labelW, x2: labelW, y1: 0, y2: H - 4 }));
+  shown.forEach((row, index) => {
+    const yy = index * rowH + 8;
+    const label = labelOf(row) || "—";
+    const total = FREQ_SERIES.reduce((acc, sr) => acc + (row[sr.key] || 0), 0);
+    const valid = total - (row.rejected || 0);
+    const g = s("g", { class: `bar-group${onSelect ? " clickable" : ""}`, tabindex: "0", "aria-label": `${label}: ${valid} procedentes de ${total}` });
+    g.append(s("rect", { class: "hit", x: 0, y: yy - 6, width: W, height: rowH }));
+    g.append(s("text", { class: "label", x: labelW - 10, y: yy + 11, "text-anchor": "end" }, [truncate(label, Math.floor(labelW / 7)), s("title", {}, label)]));
+    let x = labelW;
+    const present = FREQ_SERIES.filter((sr) => (row[sr.key] || 0) > 0);
+    present.forEach((sr, segIndex) => {
+      const w = Math.max(2, (row[sr.key] / top) * barMax) - (segIndex > 0 ? 2 : 0);
+      if (segIndex > 0) x += 2;
+      if (segIndex === present.length - 1) g.append(s("path", { class: `mark ${sr.markClass}`, d: roundedRight(x, yy, w, 14, 4) }));
+      else g.append(s("rect", { class: `mark ${sr.markClass}`, x, y: yy, width: w, height: 14 }));
+      x += w;
+    });
+    g.append(s("text", { class: "value", x: x + 6, y: yy + 11 }, fmt.int(valid)));
+    g.append(s("text", { class: "tick", x: W - 2, y: yy + 11, "text-anchor": "end" }, note(row)));
+    bindHover(g, () => ({
+      title: label,
+      rows: [
+        { value: fmt.int(valid), label: "procedentes (sem os contestados)" },
+        ...FREQ_SERIES.map((sr) => ({ value: fmt.int(row[sr.key] || 0), label: sr.label.toLowerCase(), keyClass: sr.keyClass })),
+        ...(note(row) ? [{ value: "", label: note(row) }] : []),
+      ],
+    }), (on) => g.classList.toggle("hovered", on));
+    if (onSelect) {
+      g.addEventListener("click", () => onSelect(row));
+      g.addEventListener("keydown", (event) => { if (event.key === "Enter") onSelect(row); });
+    }
+    svg.append(g);
+  });
+  const chart = h("div", {}, [legend(FREQ_SERIES), shown.length ? svg : h("p", { class: "hint" }, "Nenhum apontamento no período.")]);
+  if (rows.length > shown.length) chart.append(h("p", { class: "hint" }, `Mostrando os ${shown.length} mais frequentes de ${rows.length}. A tabela tem todos.`));
+  const table = simpleTable(
+    [
+      { label: title || "Tipo", render: (r) => labelOf(r) },
+      { label: "Procedentes", num: true, render: (r) => fmt.int(FREQ_SERIES.reduce((a, sr) => a + (r[sr.key] || 0), 0) - (r.rejected || 0)) },
+      ...FREQ_SERIES.map((sr) => ({ label: sr.label, num: true, render: (r) => fmt.int(r[sr.key] || 0) })),
+      { label: "", render: (r) => note(r) || "" },
+    ],
+    rows,
+  );
+  return withTable(chart, table, { title });
+}
+
 // ---------- linha: custo diário estimado x faturado ----------
 
 export const COST_SERIES = [

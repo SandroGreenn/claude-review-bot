@@ -1,8 +1,8 @@
-// Painel do hub: roteamento por hash, filtros globais e as seis abas (contrato §8).
+// Painel do hub: roteamento por hash, filtros globais e as sete abas (contrato §8).
 
 import { get, MOCK } from "./api.js";
 import { h, extLink } from "./dom.js";
-import { fmt, rateBars, stackedColumns, withTable, costLine, outcomeBar, meter, simpleTable, hideTooltip } from "./charts.js";
+import { fmt, rateBars, stackedColumns, countBars, withTable, costLine, outcomeBar, meter, simpleTable, hideTooltip } from "./charts.js";
 
 // Largura real disponível para os gráficos (o SVG desenha nessa largura para o texto não escalar).
 function fullWidth() {
@@ -199,7 +199,7 @@ function attentionCard(attention = {}) {
     items.push(h("li", {}, [h("strong", {}, v.label || sourceLabel(v.key)), ` — ${fmt.int(v.before)} comentários nas 4 semanas anteriores e nenhum nas últimas 4 (sumiu)`]));
   }
   for (const rep of attention.repeats || []) {
-    items.push(h("li", {}, [h("strong", {}, `@${rep.dev}`), ` recebeu “${rep.label || sourceLabel(rep.key)}” ${fmt.int(rep.count)} vezes em 14 dias`]));
+    items.push(h("li", {}, [h("a", { href: devHref(rep.dev) }, h("strong", {}, `@${rep.dev}`)), ` recebeu “${rep.label || sourceLabel(rep.key)}” ${fmt.int(rep.count)} vezes em 14 dias`]));
   }
   return card([
     cardTitle("Precisa de atenção", "só no painel; nada é notificado nem postado"),
@@ -573,6 +573,137 @@ async function pageRun(id) {
   ];
 }
 
+// ---------- devs ----------
+
+const devHref = (login) => `#dev=${encodeURIComponent(login)}`;
+const ratio = (value) => (value === null || value === undefined ? "—" : `${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(value)}×`);
+const perPr = (value) => (value === null || value === undefined ? "—" : new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(value));
+const DEVS_HINT = "Procedente = apontamento publicado no PR que o dev não contestou (acerto, ignorado ou aguardando). "
+  + "Tipo = a regra citada ou, sem regra, a lente. Serve para feedback e mentoria, não para ranking: PR grande recebe mais apontamento.";
+
+function heatCell(value, max) {
+  if (!value) return h("span", { class: "heat zero" }, "·");
+  const cell = h("span", { class: "heat num" }, fmt.int(value));
+  cell.style.setProperty("--heat", String(Math.max(0.12, value / max)));
+  return cell;
+}
+
+async function pageDevs() {
+  const data = await get("/api/devs", params());
+  const types = data.types || [];
+  const devs = data.devs || [];
+  const topTypes = types.filter((t) => t.valid).slice(0, 8);
+  const maxCell = Math.max(1, ...devs.flatMap((d) => topTypes.map((t) => d.types?.[t.key] || 0)));
+  const org = data.org || {};
+  return [
+    pageHead("Devs"),
+    h("p", { class: "hint lead" }, DEVS_HINT),
+    card(countBars(types, {
+      title: "O que mais volta nos reviews",
+      note: (t) => `${fmt.int(t.devs)} ${t.devs === 1 ? "dev" : "devs"}${t.blocking ? ` · ${fmt.int(t.blocking)} bloqueia` : ""}`,
+      width: fullWidth(),
+      ariaLabel: "Tipos de apontamento por frequência",
+    })),
+    card([
+      cardTitle("O que volta para cada dev", `média ${perPr(org.per_pr)} procedentes por PR · clique no dev para a visão individual`),
+      h("div", { class: "table-wrap" }, simpleTable(
+        [
+          { label: "Dev", render: (d) => h("a", { href: devHref(d.dev) }, `@${d.dev}`) },
+          { label: "PRs", num: true, render: (d) => fmt.int(d.prs) },
+          { label: "Procedentes", num: true, render: (d) => fmt.int(d.valid) },
+          { label: "Por PR", num: true, render: (d) => [perPr(d.per_pr), d.per_pr && org.per_pr ? h("small", { class: "vs" }, ` ${ratio(d.per_pr / org.per_pr)}`) : null] },
+          { label: "Bloqueia", num: true, render: (d) => fmt.int(d.blocking) },
+          ...topTypes.map((t) => ({ label: h("span", { class: "rot", title: t.label }, t.label), num: true, render: (d) => heatCell(d.types?.[t.key] || 0, maxCell) })),
+        ],
+        devs.map((d) => ({ ...d, __class: d.low_sample ? "dim" : null })),
+        { empty: "Nenhum PR revisado no período." },
+      )),
+      h("p", { class: "hint" }, "Colunas: os tipos mais frequentes no período. Quanto mais escuro, mais vezes voltou para aquele dev. Linhas apagadas: menos de 3 PRs, amostra pequena."),
+    ]),
+  ];
+}
+
+function feedbackText(data) {
+  const top = (data.types || []).filter((t) => t.valid).slice(0, 5);
+  const { start, end } = data.period || period();
+  const lines = [`Feedback de review para @${data.dev} (${fmt.day(start)} a ${fmt.day(end)}, ${data.prs} PRs revisados)`, ""];
+  if (!top.length) lines.push("Nenhum apontamento procedente no período.");
+  for (const t of top) {
+    const seen = new Set();
+    const examples = (data.items || [])
+      .filter((i) => i.type_key === t.key && i.outcome !== "rejected")
+      .filter((i) => { const pr = `${i.repo}#${i.pr_number}`; if (seen.has(pr)) return false; seen.add(pr); return true; })
+      .slice(0, 3);
+    const vs = t.vs_org && t.vs_org >= 1.5 ? `, ${ratio(t.vs_org)} a média` : "";
+    lines.push(`- ${t.label}: ${t.valid} ${t.valid === 1 ? "vez" : "vezes"}${vs}${t.blocking ? ` (${t.blocking} bloqueando deploy)` : ""}`);
+    for (const ex of examples) lines.push(`  - ${ex.title} (${ex.repo.split("/").pop()}#${ex.pr_number}) ${ex.comment_url || ex.review_url || ""}`.trimEnd());
+  }
+  return lines.join("\n");
+}
+
+async function pageDev(login) {
+  const data = await get(`/api/devs/${encodeURIComponent(login)}`, params());
+  const types = data.types || [];
+  const items = data.items || [];
+  const text = feedbackText(data);
+  const copy = h("button", { type: "button", class: "btn btn-small" }, "Copiar");
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      copy.textContent = "Copiado";
+    } catch {
+      copy.textContent = "Não deu para copiar";
+    }
+    setTimeout(() => { copy.textContent = "Copiar"; }, 1500);
+  });
+  const byType = types.filter((t) => t.valid || t.rejected).map((t) => ({ ...t, items: items.filter((i) => i.type_key === t.key) }));
+  const week = stackedColumns(data.by_week || [], { ariaLabel: `Apontamentos por semana para @${login}`, width: halfWidth() });
+  const q = data.quality || {};
+  return [
+    h("a", { class: "back", href: "#devs" }, "← Devs"),
+    pageHead(`@${login}`),
+    data.low_sample ? h("p", { class: "hint lead" }, "Menos de 3 PRs revisados no período: use os números com cuidado.") : null,
+    h("div", { class: "tiles" }, [
+      tile("PRs revisados", fmt.int(data.prs)),
+      tile("Apontamentos procedentes", fmt.int(data.valid), `${fmt.int(data.findings)} publicados; ${fmt.int(q.rejected || 0)} contestados`),
+      tile("Por PR", perPr(data.per_pr), data.per_pr && data.org_per_pr ? `média ${perPr(data.org_per_pr)} · ${ratio(data.per_pr / data.org_per_pr)}` : `média ${perPr(data.org_per_pr)}`),
+      tile("Bloqueia o deploy", fmt.int(data.blocking), "procedentes com severidade BLOQUEIA"),
+      tile("Corrigidos", fmt.int(q.useful || 0), "código mudou ou dev acatou"),
+    ]),
+    card(countBars(types, {
+      title: `O que mais volta para @${login}`,
+      note: (t) => (t.vs_org ? `${ratio(t.vs_org)} a média` : ""),
+      width: fullWidth(),
+      ariaLabel: `Tipos de apontamento de @${login}`,
+    })),
+    h("div", { class: "grid-2" }, [
+      card(withTable(week.chart, week.table, { title: "Por semana" })),
+      card([
+        h("div", { class: "card-head" }, [h("h2", {}, "Resumo para o feedback"), copy]),
+        h("pre", { class: "feedback" }, text),
+        h("p", { class: "hint" }, "Os 5 tipos mais frequentes com exemplos e links. Cole no 1:1 ou na conversa com o dev."),
+      ]),
+    ]),
+    card([
+      cardTitle("Apontamentos por tipo", "do mais frequente para o menos; clique para ver os exemplos"),
+      byType.length ? h("div", { class: "dev-types" }, byType.map((t, index) => h("details", { open: index === 0 }, [
+        h("summary", {}, [h("strong", {}, t.label), h("span", { class: "hint" }, ` · ${fmt.int(t.valid)} ${t.valid === 1 ? "procedente" : "procedentes"}${t.rejected ? `, ${fmt.int(t.rejected)} ${t.rejected === 1 ? "contestado" : "contestados"}` : ""}${t.vs_org ? ` · ${ratio(t.vs_org)} a média` : ""}`)]),
+        h("div", { class: "table-wrap" }, simpleTable(
+          [
+            { label: "Quando", render: (i) => fmt.day(i.run_day) },
+            { label: "PR", render: (i) => h("a", { href: `#run=${i.run_id}` }, `${i.repo.split("/").pop()}#${i.pr_number}`) },
+            { label: "Apontamento", render: (i) => [i.title, i.path ? h("br") : null, i.path ? h("small", { class: "finding-anchor" }, `${i.path}${i.line ? `:${i.line}` : ""}`) : null] },
+            { label: "Severidade", render: (i) => chip(SEVERITY_LABELS[i.severity] || i.severity, `sev-${i.severity}`) },
+            { label: "Desfecho", render: (i) => [outcome(i.outcome), i.reply_reason ? h("small", { class: "hint" }, [h("br"), i.reply_reason]) : null] },
+            { label: "", render: (i) => extLink(i.comment_url || i.review_url, "ver no GitHub") },
+          ],
+          t.items,
+        )),
+      ]))) : h("p", { class: "hint" }, "Nenhum apontamento no período."),
+    ]),
+  ];
+}
+
 // ---------- memória ----------
 
 async function pageMemory() {
@@ -616,11 +747,12 @@ async function pageMemory() {
 
 // ---------- roteamento ----------
 
-const PAGES = { overview: pageOverview, quality: pageQuality, usage: pageUsage, rules: pageRules, runs: pageRuns, memory: pageMemory };
+const PAGES = { overview: pageOverview, quality: pageQuality, devs: pageDevs, usage: pageUsage, rules: pageRules, runs: pageRuns, memory: pageMemory };
 
 function route() {
   const hash = location.hash.replace(/^#/, "");
   if (hash.startsWith("run=")) return { tab: "runs", run: hash.slice(4) };
+  if (hash.startsWith("dev=")) return { tab: "devs", dev: decodeURIComponent(hash.slice(4)) };
   return { tab: PAGES[hash] ? hash : "overview" };
 }
 
@@ -628,7 +760,7 @@ async function render() {
   const token = ++state.renderToken;
   const main = document.getElementById("main");
   const current = route();
-  const key = current.run ? `run:${current.run}` : current.tab;
+  const key = current.run ? `run:${current.run}` : current.dev ? `dev:${current.dev}` : current.tab;
   for (const link of document.querySelectorAll(".tabs a")) {
     if (link.dataset.tab === current.tab) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -641,7 +773,7 @@ async function render() {
   state.lastRoute = key;
   hideTooltip();
   try {
-    const content = current.run ? await pageRun(current.run) : await PAGES[current.tab]();
+    const content = current.run ? await pageRun(current.run) : current.dev ? await pageDev(current.dev) : await PAGES[current.tab]();
     if (token !== state.renderToken) return;
     main.replaceChildren(h("div", { class: "stack" }, content));
   } catch (error) {

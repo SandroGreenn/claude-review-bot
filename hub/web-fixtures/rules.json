@@ -1,10 +1,56 @@
 {
   "period": {
-    "start": "2026-11-02",
-    "end": "2026-12-01"
+    "start": "2026-11-03",
+    "end": "2026-12-02"
   },
   "new_rule_url": "https://github.com/minha-org/review-context/new/main/plugins/org-review/rules",
   "rules": [
+    {
+      "key": "dinheiro-float",
+      "label": "Valor monetário em float",
+      "useful": 9,
+      "rejected": 4,
+      "ignored": 0,
+      "pending": 8,
+      "judged": 13,
+      "hit_rate": 0.692,
+      "low_sample": false,
+      "id": "dinheiro-float",
+      "title": "Valor monetário em float",
+      "severity": "BLOQUEIA",
+      "repos": [],
+      "paths": [
+        "src/*"
+      ],
+      "reference": null,
+      "active": true,
+      "url": "https://github.com/minha-org/review-context/blob/main/plugins/org-review/rules/dinheiro-float.md",
+      "comments": 21
+    },
+    {
+      "key": "dominio-sem-justificativa",
+      "label": "Pasta em Domain que não é domínio",
+      "useful": 0,
+      "rejected": 0,
+      "ignored": 0,
+      "pending": 0,
+      "judged": 0,
+      "hit_rate": null,
+      "low_sample": true,
+      "id": "dominio-sem-justificativa",
+      "title": "Pasta em Domain que não é domínio",
+      "severity": "BLOQUEIA",
+      "repos": [
+        "greenn-back"
+      ],
+      "paths": [
+        "src/domain/*"
+      ],
+      "reference": null,
+      "active": true,
+      "url": "https://github.com/minha-org/review-context/blob/main/plugins/org-review/rules/dominio-sem-justificativa.md",
+      "comments": 0
+    },
     {
       "key": "idempotencia-gateway",
       "label": "Chamada ao gateway sem idempotency key",
@@ -29,36 +75,14 @@
       "comments": 0
     },
     {
-      "key": "dinheiro-float",
-      "label": "Valor monetário em float",
-      "useful": 1,
-      "rejected": 0,
-      "ignored": 1,
-      "pending": 0,
-      "judged": 2,
-      "hit_rate": 0.5,
-      "low_sample": true,
-      "id": "dinheiro-float",
-      "title": "Valor monetário em float",
-      "severity": "BLOQUEIA",
-      "repos": [],
-      "paths": [
-        "src/*"
-      ],
-      "reference": null,
-      "active": true,
-      "url": "https://github.com/minha-org/review-context/blob/main/plugins/org-review/rules/dinheiro-float.md",
-      "comments": 2
-    },
-    {
       "key": "log-dado-sensivel",
       "label": "Dado sensível em log",
-      "useful": 0,
-      "rejected": 3,
-      "ignored": 0,
-      "pending": 0,
-      "judged": 3,
-      "hit_rate": 0.0,
+      "useful": 2,
+      "rejected": 1,
+      "ignored": 1,
+      "pending": 1,
+      "judged": 4,
+      "hit_rate": 0.5,
       "low_sample": true,
       "id": "log-dado-sensivel",
       "title": "Dado sensível em log",
@@ -68,17 +92,17 @@
       "reference": null,
       "active": true,
       "url": "https://github.com/minha-org/review-context/blob/main/plugins/org-review/rules/log-dado-sensivel.md",
-      "comments": 3
+      "comments": 5
     },
     {
       "key": "terraform-sem-tag",
       "label": "Recurso Terraform sem tags de custo",
-      "useful": 0,
-      "rejected": 1,
+      "useful": 1,
+      "rejected": 0,
       "ignored": 0,
       "pending": 0,
       "judged": 1,
-      "hit_rate": 0.0,
+      "hit_rate": 1.0,
       "low_sample": true,
       "id": "terraform-sem-tag",
       "title": "Recurso Terraform sem tags de custo",
@@ -90,30 +114,6 @@
       "reference": null,
       "active": true,
       "url": "https://github.com/minha-org/review-context/blob/main/plugins/org-review/rules/terraform-sem-tag.md",
-      "comments": 1
-    },
-    {
-      "key": "dominio-sem-justificativa",
-      "label": "Pasta em Domain que não é domínio",
-      "useful": 1,
-      "rejected": 0,
-      "ignored": 0,
-      "pending": 0,
-      "judged": 1,
-      "hit_rate": 1.0,
-      "low_sample": true,
-      "id": "dominio-sem-justificativa",
-      "title": "Pasta em Domain que não é domínio",
-      "severity": "BLOQUEIA",
-      "repos": [
-        "greenn-back"
-      ],
-      "paths": [
-        "src/domain/*"
-      ],
-      "reference": null,
-      "active": true,
-      "url": "https://github.com/minha-org/review-context/blob/main/plugins/org-review/rules/dominio-sem-justificativa.md",
       "comments": 1
     }
   ]

@@ -1,39 +1,39 @@
 {
   "period": {
-    "start": "2026-11-02",
-    "end": "2026-12-01"
+    "start": "2026-11-03",
+    "end": "2026-12-02"
   },
   "runs": {
-    "posted": 14,
-    "skipped": 3,
-    "failed": 1
+    "posted": 34,
+    "skipped": 8,
+    "failed": 4
   },
-  "cost_usd": 22.7591,
-  "comments": 22,
+  "cost_usd": 77.4238,
+  "comments": 46,
   "quality": {
     "key": "total",
     "label": "Total",
-    "useful": 11,
-    "rejected": 3,
+    "useful": 19,
+    "rejected": 11,
     "ignored": 5,
-    "pending": 3,
-    "judged": 19,
-    "hit_rate": 0.579,
+    "pending": 11,
+    "judged": 35,
+    "hit_rate": 0.543,
     "low_sample": false
   },
   "by_team": [
     {
       "key": "techfin",
       "label": "TechFin",
-      "useful": 11,
-      "rejected": 3,
+      "useful": 19,
+      "rejected": 11,
       "ignored": 5,
-      "pending": 3,
-      "judged": 19,
-      "hit_rate": 0.579,
+      "pending": 11,
+      "judged": 35,
+      "hit_rate": 0.543,
       "low_sample": false,
-      "runs": 15,
-      "cost_usd": 22.7591,
+      "runs": 38,
+      "cost_usd": 77.4238,
       "budget_usd": 15.0
     }
   ]

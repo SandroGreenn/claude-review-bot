@@ -91,7 +91,24 @@ RULES = {
 
 SOURCES = ["negocio", "seguranca", "arquitetura", "acoplamento", "excesso", "testes", "engdocs", "regras"]
 TIMINGS = ["corrigir_agora", "proxima_parte", "oportunidade", "debito_tecnico"]
-DEVS = ["ana-dev", "bruno-dev", "carla-dev", "diego-dev", "eva-dev", "dependabot[bot]"]
+DEVS = ["dev-ana", "dev-bruno", "dev-carla", "dev-diego", "dev-junior", "dependabot[bot]"]
+# Cada dev tem um padrão do que mais volta nos PRs dele (para a aba Devs mostrar diferenças reais entre pessoas).
+DEV_FOCUS = {
+    "dev-ana": [("testes", None), ("testes", None), ("acoplamento", None)],
+    "dev-bruno": [("regras", "dinheiro-float"), ("negocio", None), ("regras", "dinheiro-float")],
+    "dev-carla": [("excesso", None), ("excesso", None), ("arquitetura", None)],
+    "dev-diego": [("seguranca", None), ("regras", "log-dado-sensivel"), ("seguranca", None)],
+    "dev-junior": [("arquitetura", None), ("testes", None), ("negocio", None), ("regras", "dinheiro-float")],
+}
+TITLES = {
+    "negocio": ["Arredondamento por parcela antes da soma", "Estorno parcial maior que o saldo", "Status do pedido não volta no erro"],
+    "seguranca": ["Endpoint sem checagem de dono do recurso", "Token do gateway exposto na resposta", "SQL montado com input do usuário"],
+    "arquitetura": ["Regra de negócio no controller", "Acesso ao banco fora do repositório", "Service chamando outro domínio direto"],
+    "acoplamento": ["Módulo importa detalhe interno de outro", "Mudança obriga deploy junto de outro serviço"],
+    "excesso": ["Interface com uma implementação só", "Factory para um único caso", "Camada nova sem uso fora do PR"],
+    "testes": ["Faltou teste do caso de borda", "Teste não cobre o caminho de erro", "Mudança de regra sem teste"],
+    "engdocs": ["Contrato de evento diverge do eng-docs", "Nova tabela fora do mapa de domínios"],
+}
 REPLIES = {
     "accepted": ("Boa, corrigido no próximo commit", "Dev concordou e corrigiu"),
     "contested": ("Isso é intencional, o adquirente exige arredondar por parcela", "Arredondamento exigido pelo adquirente"),
@@ -116,6 +133,7 @@ def seed(conn: sqlite3.Connection, today: date | None = None, weeks: int = 9, se
     today = today or date.today()
     rnd = random.Random(seed_value)
     repos = [(r["name"], r["team"]) for r in conn.execute("SELECT name, team FROM context_repos")]
+    rule_titles = {r["id"]: r["title"] for r in conn.execute("SELECT id, title FROM context_rules")}
     rules_by_repo = {}
     for name, _ in repos:
         short = name.split("/")[-1]
@@ -127,7 +145,7 @@ def seed(conn: sqlite3.Connection, today: date | None = None, weeks: int = 9, se
             day = today - timedelta(days=day_offset)
             if day.weekday() >= 5:
                 continue
-            for _ in range(rnd.randint(1, 3)):
+            for _ in range(rnd.randint(3, 7)):
                 run_n += 1
                 repo, team = rnd.choice(repos)
                 status = rnd.choices(["posted", "skipped", "failed"], [0.8, 0.15, 0.05])[0]
@@ -168,12 +186,14 @@ def seed(conn: sqlite3.Connection, today: date | None = None, weeks: int = 9, se
                 if status != "posted":
                     continue
                 age = (today - day).days
-                for i in range(rnd.randint(0, 4)):
-                    source = rnd.choice(SOURCES)
+                focus = DEV_FOCUS.get(author, [])
+                for i in range(rnd.randint(1 if author == "dev-junior" else 0, 5 if author == "dev-junior" else 4)):
+                    source, focus_rule = rnd.choice(focus) if focus and rnd.random() < 0.55 else (rnd.choice(SOURCES), None)
+                    if source != "excesso" and rnd.random() < 0.12:
+                        source, focus_rule = "excesso", None  # volume para a piora de "excesso" ser visível
                     if source == "engdocs" and age < 28:
                         source = "arquitetura"  # "engdocs" some nas últimas 4 semanas -> attention.vanished
-                    rule = rnd.choice(rules_by_repo[repo]) \
-                        if source == "regras" else None
+                    rule = (focus_rule or rnd.choice(rules_by_repo[repo])) if source == "regras" else None
                     # "excesso" piora nas últimas 4 semanas para aparecer em attention.rising
                     worse = source == "excesso" and age < 28
                     kind = rnd.choices(["inline", "general", "report_only"], [0.75, 0.15, 0.10])[0]
@@ -208,7 +228,7 @@ def seed(conn: sqlite3.Connection, today: date | None = None, weeks: int = 9, se
                         """,
                         (run_id, key, kind, f"src/{team}/Service{i}.php", 10 + i * 7, severity, timing,
                          "pre_existente" if kind == "report_only" else "introduzido", source,
-                         f"Achado {source} {i + 1}", rule, f"Comentário curto sobre {source}.",
+                         rule_titles.get(rule) or rnd.choice(TITLES.get(source, [f"Achado {source}"])), rule, f"Comentário curto sobre {source}.",
                          "$total = round($a, 2) + round($b, 2);", "Seller recebe valor diferente do esperado",
                          "o total é recalculado depois", "só a exibição é recalculada",
                          comment_id,
@@ -221,7 +241,7 @@ def seed(conn: sqlite3.Connection, today: date | None = None, weeks: int = 9, se
             day = today - timedelta(days=2 + n * 3)
             run_id = conn.execute(
                 "INSERT INTO runs (run_key, repo, pr_number, pr_title, pr_author, team, status, tier, model, cost_usd, "
-                "created_at) VALUES (?, 'minha-org/greenn-back', ?, 'Endpoint novo', 'bruno-dev', 'techfin', 'posted', "
+                "created_at) VALUES (?, 'minha-org/greenn-back', ?, 'Endpoint novo', 'dev-bruno', 'techfin', 'posted', "
                 "'small', 'claude-sonnet-5-5', 0.4, ?) RETURNING id",
                 (f"minha-org/greenn-back#{800000 + n}#1", 5000 + n, f"{day.isoformat()} 15:00:00"),
             ).fetchone()[0]
@@ -261,6 +281,7 @@ def build(out_dir: Path) -> list[Path]:
             "meta": "/api/meta", "overview": "/api/overview", "overview-techfin": "/api/overview?team=techfin",
             "quality": "/api/quality", "usage": "/api/usage", "rules": "/api/rules",
             "runs": "/api/runs?limit=30", "run-detail": f"/api/runs/{first_run}", "memory": "/api/memory",
+            "devs": "/api/devs", **{f"devs-{d}": f"/api/devs/{d}" for d in DEVS if not d.endswith("[bot]")},
         }
         written = []
         for name, url in routes.items():

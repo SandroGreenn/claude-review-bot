@@ -44,10 +44,23 @@ Limitações, para o time combinar:
 |---|---|
 | Visão geral | execuções postadas, puladas e com falha, custo, comentários e taxa de acerto, por time e com orçamento |
 | Qualidade | taxa por semana, lente, quando corrigir, severidade, regra, modelo, repo e time; card **Precisa de atenção** (lente ou regra com erro subindo 20+ pontos contra as 4 semanas anteriores, lente que sumiu, dev que recebeu o mesmo tipo 3+ vezes em 14 dias) |
+| Devs | **o que mais volta nos reviews** (tipos de apontamento por frequência, em barras, separando o que o dev contestou) e **o que volta para cada dev** (matriz dev × tipo). Clicando no dev: PRs revisados, procedentes por PR contra a média, tipos que voltam para ele com "N× a média", evolução por semana, todos os apontamentos com link e um **resumo pronto para o feedback** |
 | Uso | custo por time x orçamento, por modelo e tier, devs, repos, custo diário estimado x faturado, motivos de skip |
 | Regras | regras sincronizadas com comentários e taxa de acerto de cada uma; **Propor regra** gera o arquivo e abre o GitHub para o PR no `review-context` |
 | Execuções | histórico e detalhe: resumo, promessa x entrega, findings por quando corrigir, desfecho, resposta do dev, evidência e contraditório |
 | Memória | motivos de descarte por repo; os que se repetem viram candidatos a regra |
+
+## Visão por dev
+
+Autor do PR = dev responsável. "Tipo" é a regra citada no comentário ou, quando não há regra, a lente que achou.
+Conta como **procedente** todo apontamento publicado que o dev não contestou (acerto, ignorado ou aguardando):
+o que foi contestado é erro do bot, não do dev. Pré-existentes não entram, nem PRs de bots.
+
+A comparação "N× a média" divide a frequência por PR do dev pela de todos os devs no mesmo período e time, para PR
+pequeno e PR grande pesarem igual. Dev com menos de 3 PRs no período aparece apagado.
+
+Combinar com o time antes do piloto: a visão serve para feedback e mentoria. Usar como ranking de desempenho
+incentiva PR menor só para fugir do review e contestação de comentário válido.
 
 ## Relatório semanal
 

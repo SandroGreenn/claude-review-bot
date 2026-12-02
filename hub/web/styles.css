@@ -350,3 +350,19 @@ input[type="search"] { background: var(--surface); border: 1px solid var(--axis)
 a[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
 .field-block input, .field-block select, .field-block textarea { font-weight: 400; }
 .btn-small { white-space: nowrap; }
+
+/* aba Devs */
+.lead { margin: -6px 0 4px; max-width: 900px; }
+.heat { display: inline-block; min-width: 30px; padding: 2px 6px; border-radius: 6px; text-align: center;
+  background: color-mix(in srgb, var(--s-useful) calc(var(--heat, 0) * 85%), transparent); }
+.heat:not(.zero) { color: var(--ink); font-weight: 600; }
+.heat.zero { color: var(--ink-2); background: none; }
+th .rot { display: inline-block; max-width: 110px; white-space: normal; line-height: 1.2; font-size: 12px; }
+small.vs { color: var(--ink-2); }
+pre.feedback { white-space: pre-wrap; font-family: var(--mono); font-size: 12.5px; background: var(--surface-2);
+  border: 1px solid var(--hairline); border-radius: 8px; padding: 12px; margin: 0 0 8px; max-height: 320px; overflow: auto; }
+.dev-types details { border-top: 1px solid var(--hairline); padding: 10px 0; }
+.dev-types details:first-child { border-top: 0; }
+.dev-types summary { cursor: pointer; }
+.dev-types .table-wrap { margin-top: 8px; }
+svg .bar-group.clickable { cursor: pointer; }

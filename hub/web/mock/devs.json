@@ -1,0 +1,322 @@
+{
+  "period": {
+    "start": "2026-11-03",
+    "end": "2026-12-02"
+  },
+  "org": {
+    "prs": 67,
+    "valid": 95,
+    "per_pr": 1.42
+  },
+  "types": [
+    {
+      "key": "source:testes",
+      "kind": "source",
+      "label": "Testes",
+      "useful": 10,
+      "rejected": 2,
+      "ignored": 0,
+      "pending": 9,
+      "total": 21,
+      "valid": 19,
+      "blocking": 6,
+      "devs": 5
+    },
+    {
+      "key": "rule:dinheiro-float",
+      "kind": "rule",
+      "label": "Valor monetário em float",
+      "useful": 8,
+      "rejected": 4,
+      "ignored": 0,
+      "pending": 8,
+      "total": 20,
+      "valid": 16,
+      "blocking": 5,
+      "devs": 2
+    },
+    {
+      "key": "source:arquitetura",
+      "kind": "source",
+      "label": "Arquitetura",
+      "useful": 12,
+      "rejected": 3,
+      "ignored": 1,
+      "pending": 2,
+      "total": 18,
+      "valid": 15,
+      "blocking": 6,
+      "devs": 4
+    },
+    {
+      "key": "source:excesso",
+      "kind": "source",
+      "label": "Excesso de engenharia",
+      "useful": 2,
+      "rejected": 10,
+      "ignored": 4,
+      "pending": 7,
+      "total": 23,
+      "valid": 13,
+      "blocking": 4,
+      "devs": 5
+    },
+    {
+      "key": "source:seguranca",
+      "kind": "source",
+      "label": "Segurança",
+      "useful": 7,
+      "rejected": 5,
+      "ignored": 5,
+      "pending": 0,
+      "total": 17,
+      "valid": 12,
+      "blocking": 6,
+      "devs": 3
+    },
+    {
+      "key": "source:negocio",
+      "kind": "source",
+      "label": "Negócio",
+      "useful": 6,
+      "rejected": 2,
+      "ignored": 0,
+      "pending": 3,
+      "total": 11,
+      "valid": 9,
+      "blocking": 6,
+      "devs": 4
+    },
+    {
+      "key": "source:acoplamento",
+      "kind": "source",
+      "label": "Acoplamento",
+      "useful": 5,
+      "rejected": 2,
+      "ignored": 0,
+      "pending": 1,
+      "total": 8,
+      "valid": 6,
+      "blocking": 2,
+      "devs": 3
+    },
+    {
+      "key": "rule:log-dado-sensivel",
+      "kind": "rule",
+      "label": "Dado sensível em log",
+      "useful": 2,
+      "rejected": 1,
+      "ignored": 1,
+      "pending": 1,
+      "total": 5,
+      "valid": 4,
+      "blocking": 3,
+      "devs": 3
+    },
+    {
+      "key": "source:engdocs",
+      "kind": "source",
+      "label": "Eng-docs",
+      "useful": 1,
+      "rejected": 0,
+      "ignored": 0,
+      "pending": 0,
+      "total": 1,
+      "valid": 1,
+      "blocking": 0,
+      "devs": 1
+    }
+  ],
+  "devs": [
+    {
+      "dev": "dev-junior",
+      "prs": 13,
+      "findings": 37,
+      "valid": 26,
+      "blocking": 10,
+      "per_pr": 2.0,
+      "useful": 13,
+      "rejected": 11,
+      "ignored": 3,
+      "pending": 10,
+      "types": {
+        "source:negocio": 5,
+        "rule:dinheiro-float": 5,
+        "source:arquitetura": 5,
+        "source:excesso": 4,
+        "source:testes": 3,
+        "source:acoplamento": 2,
+        "source:seguranca": 1,
+        "source:engdocs": 1
+      },
+      "top_types": [
+        {
+          "key": "source:negocio",
+          "label": "Negócio",
+          "valid": 5
+        },
+        {
+          "key": "rule:dinheiro-float",
+          "label": "Valor monetário em float",
+          "valid": 5
+        },
+        {
+          "key": "source:arquitetura",
+          "label": "Arquitetura",
+          "valid": 5
+        }
+      ],
+      "low_sample": false
+    },
+    {
+      "dev": "dev-diego",
+      "prs": 19,
+      "findings": 31,
+      "valid": 23,
+      "blocking": 11,
+      "per_pr": 1.21,
+      "useful": 13,
+      "rejected": 8,
+      "ignored": 6,
+      "pending": 4,
+      "types": {
+        "source:seguranca": 10,
+        "source:arquitetura": 4,
+        "source:testes": 3,
+        "rule:log-dado-sensivel": 2,
+        "source:negocio": 2,
+        "source:acoplamento": 1,
+        "source:excesso": 1
+      },
+      "top_types": [
+        {
+          "key": "source:seguranca",
+          "label": "Segurança",
+          "valid": 10
+        },
+        {
+          "key": "source:arquitetura",
+          "label": "Arquitetura",
+          "valid": 4
+        },
+        {
+          "key": "source:testes",
+          "label": "Testes",
+          "valid": 3
+        }
+      ],
+      "low_sample": false
+    },
+    {
+      "dev": "dev-bruno",
+      "prs": 13,
+      "findings": 24,
+      "valid": 20,
+      "blocking": 5,
+      "per_pr": 1.54,
+      "useful": 10,
+      "rejected": 4,
+      "ignored": 1,
+      "pending": 9,
+      "types": {
+        "rule:dinheiro-float": 11,
+        "source:testes": 4,
+        "source:arquitetura": 1,
+        "rule:log-dado-sensivel": 1,
+        "source:excesso": 1,
+        "source:negocio": 1,
+        "source:seguranca": 1
+      },
+      "top_types": [
+        {
+          "key": "rule:dinheiro-float",
+          "label": "Valor monetário em float",
+          "valid": 11
+        },
+        {
+          "key": "source:testes",
+          "label": "Testes",
+          "valid": 4
+        },
+        {
+          "key": "source:arquitetura",
+          "label": "Arquitetura",
+          "valid": 1
+        }
+      ],
+      "low_sample": false
+    },
+    {
+      "dev": "dev-ana",
+      "prs": 11,
+      "findings": 16,
+      "valid": 15,
+      "blocking": 8,
+      "per_pr": 1.36,
+      "useful": 11,
+      "rejected": 1,
+      "ignored": 0,
+      "pending": 4,
+      "types": {
+        "source:testes": 8,
+        "source:acoplamento": 3,
+        "source:excesso": 2,
+        "rule:log-dado-sensivel": 1,
+        "source:negocio": 1
+      },
+      "top_types": [
+        {
+          "key": "source:testes",
+          "label": "Testes",
+          "valid": 8
+        },
+        {
+          "key": "source:acoplamento",
+          "label": "Acoplamento",
+          "valid": 3
+        },
+        {
+          "key": "source:excesso",
+          "label": "Excesso de engenharia",
+          "valid": 2
+        }
+      ],
+      "low_sample": false
+    },
+    {
+      "dev": "dev-carla",
+      "prs": 11,
+      "findings": 16,
+      "valid": 11,
+      "blocking": 4,
+      "per_pr": 1.0,
+      "useful": 6,
+      "rejected": 5,
+      "ignored": 1,
+      "pending": 4,
+      "types": {
+        "source:excesso": 5,
+        "source:arquitetura": 5,
+        "source:testes": 1
+      },
+      "top_types": [
+        {
+          "key": "source:excesso",
+          "label": "Excesso de engenharia",
+          "valid": 5
+        },
+        {
+          "key": "source:arquitetura",
+          "label": "Arquitetura",
+          "valid": 5
+        },
+        {
+          "key": "source:testes",
+          "label": "Testes",
+          "valid": 1
+        }
+      ],
+      "low_sample": false
+    }
+  ]
+}

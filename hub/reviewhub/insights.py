@@ -225,6 +225,133 @@ def quality(conn: sqlite3.Connection, team: str | None, start: str | None, end: 
     }
 
 
+# --------------------------------------------------------------------------- devs
+
+# "Tipo" do apontamento: a regra citada, ou a lente quando não há regra.
+# "Procedente" = publicado e não contestado (acerto, ignorado ou aguardando): o bot pode ter errado só nos contestados.
+
+def _is_dev(login: str | None) -> bool:
+    return bool(login) and not login.endswith("[bot]")
+
+
+def _type_of(row: dict, lab: dict) -> tuple[str, str, str]:
+    if row.get("rule"):
+        return f"rule:{row['rule']}", "rule", lab["rule"](row["rule"])
+    return f"source:{row['source']}", "source", lab["source"](row["source"] or "")
+
+
+def _prs_by_dev(conn: sqlite3.Connection, team: str | None, start: str, end: str) -> dict[str, int]:
+    rw, rp = _runs_filter(team, start, end)
+    return {r["pr_author"]: r["prs"] for r in db.rows(conn, f"""
+        SELECT pr_author, COUNT(DISTINCT repo || '#' || pr_number) AS prs FROM runs
+        WHERE {rw} AND status = 'posted' AND pr_author IS NOT NULL GROUP BY pr_author""", rp)}
+
+
+def _type_groups(rows: list[dict], lab: dict) -> list[dict]:
+    groups: dict[str, dict] = {}
+    for r in rows:
+        key, kind, label = _type_of(r, lab)
+        g = groups.setdefault(key, {"key": key, "kind": kind, "label": label, **{o: 0 for o in OUTCOMES},
+                                    "total": 0, "valid": 0, "blocking": 0, "devs": set()})
+        g[r["outcome"]] += 1
+        g["total"] += 1
+        if r["outcome"] != "rejected":
+            g["valid"] += 1
+            g["blocking"] += r["severity"] == "BLOQUEIA"
+            g["devs"].add(r["pr_author"])
+    out = []
+    for g in groups.values():
+        g["devs"] = len(g["devs"])
+        out.append(g)
+    return sorted(out, key=lambda g: (-g["valid"], -g["total"], g["label"]))
+
+
+def devs(conn: sqlite3.Connection, team: str | None, start: str | None, end: str | None,
+         today: date | None = None) -> dict:
+    """O que mais volta nos reviews e para quem: tipos de apontamento por frequência e por autor do PR."""
+    start, end = period_bounds(start, end, today)
+    lab = labels(conn)
+    rows = [r for r in published(conn, team, start, end) if _is_dev(r["pr_author"])]
+    prs = _prs_by_dev(conn, team, start, end)
+    by_dev: dict[str, list[dict]] = defaultdict(list)
+    for r in rows:
+        by_dev[r["pr_author"]].append(r)
+    total_prs = sum(n for d, n in prs.items() if _is_dev(d))
+    total_valid = sum(r["outcome"] != "rejected" for r in rows)
+    out = []
+    for dev in sorted(set(by_dev) | {d for d in prs if _is_dev(d)}):
+        dev_rows = by_dev.get(dev, [])
+        types = _type_groups(dev_rows, lab)
+        valid = sum(t["valid"] for t in types)
+        n_prs = prs.get(dev, 0)
+        out.append({
+            "dev": dev, "prs": n_prs, "findings": len(dev_rows), "valid": valid,
+            "blocking": sum(t["blocking"] for t in types),
+            "per_pr": round(valid / n_prs, 2) if n_prs else None,
+            **{o: sum(t[o] for t in types) for o in OUTCOMES},
+            "types": {t["key"]: t["valid"] for t in types if t["valid"]},
+            "top_types": [{"key": t["key"], "label": t["label"], "valid": t["valid"]} for t in types[:3] if t["valid"]],
+            "low_sample": n_prs < 3,
+        })
+    out.sort(key=lambda d: (-d["valid"], d["dev"]))
+    return {
+        "period": {"start": start, "end": end},
+        "org": {"prs": total_prs, "valid": total_valid,
+                "per_pr": round(total_valid / total_prs, 2) if total_prs else None},
+        "types": _type_groups(rows, lab),
+        "devs": out,
+    }
+
+
+DEV_FINDING_FIELDS = ("run_id", "repo", "pr_number", "pr_title", "run_day", "key", "kind", "path", "line", "title",
+                      "severity", "timing", "source", "rule", "outcome", "comment_url", "review_url",
+                      "reply_verdict", "reply_reason")
+
+
+def dev_detail(conn: sqlite3.Connection, login: str, team: str | None, start: str | None, end: str | None,
+               today: date | None = None) -> dict:
+    """Visão de um dev: o que volta nos PRs dele, comparado com a média do time ou da org no mesmo período."""
+    start, end = period_bounds(start, end, today)
+    lab = labels(conn)
+    rows = [r for r in published(conn, team, start, end) if _is_dev(r["pr_author"])]
+    mine = [r for r in rows if r["pr_author"] == login]
+    prs = _prs_by_dev(conn, team, start, end)
+    my_prs = prs.get(login, 0)
+    all_prs = sum(n for d, n in prs.items() if _is_dev(d))
+    org_types = {t["key"]: t for t in _type_groups(rows, lab)}
+    types = []
+    for t in _type_groups(mine, lab):
+        org = org_types.get(t["key"])
+        per_pr = t["valid"] / my_prs if my_prs else None
+        org_per_pr = org["valid"] / all_prs if org and all_prs else None
+        types.append({**t, "per_pr": round(per_pr, 2) if per_pr is not None else None,
+                      "org_per_pr": round(org_per_pr, 2) if org_per_pr is not None else None,
+                      "vs_org": round(per_pr / org_per_pr, 2) if per_pr is not None and org_per_pr else None})
+    valid = sum(t["valid"] for t in types)
+    org_valid = sum(r["outcome"] != "rejected" for r in rows)
+    findings = []
+    for r in sorted(mine, key=lambda r: (r["run_created_at"], r["key"]), reverse=True)[:200]:
+        key, _, label = _type_of(r, lab)
+        findings.append({**{f: r.get(f) for f in DEV_FINDING_FIELDS}, "type_key": key, "type_label": label})
+    return {
+        "period": {"start": start, "end": end},
+        "dev": login,
+        "prs": my_prs,
+        "findings": len(mine),
+        "valid": valid,
+        "blocking": sum(t["blocking"] for t in types),
+        "per_pr": round(valid / my_prs, 2) if my_prs else None,
+        "org_per_pr": round(org_valid / all_prs, 2) if all_prs else None,
+        "low_sample": my_prs < 3,
+        "quality": total_group(mine),
+        "types": types,
+        "by_week": _week_rows(mine),
+        "by_severity": group_by(mine, "severity", lab["severity"]),
+        "by_repo": group_by(mine, "repo", lab["plain"]),
+        "items": findings,
+    }
+
+
 def usage(conn: sqlite3.Connection, team: str | None, start: str | None, end: str | None,
           today: date | None = None) -> dict:
     start, end = period_bounds(start, end, today)
